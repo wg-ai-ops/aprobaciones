@@ -32,6 +32,17 @@
   button { margin-top: 14px; width: 100%; background: var(--c); color: #fff; border: 0; padding: 16px; border-radius: 12px; font: 700 17px Poppins, Arial, sans-serif; cursor: pointer; }
   button:disabled { opacity: .6; }
   .err { color: #B42318; font-size: 14px; margin-top: 10px; }
+  .id { display: inline-block; background: var(--fondo); color: var(--c); font-weight: 700; font-size: 13px; border-radius: 20px; padding: 5px 12px; margin-top: 10px; }
+  .det { font-size: 14px; color: var(--gr); margin-top: 6px; }
+  .lista { margin-top: 18px; text-align: left; }
+  .lista h3 { font-size: 15px; margin: 0 0 8px; }
+  .fila { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid #E6ECF3; font-size: 13px; }
+  .fila .n { flex: 0 0 26px; height: 26px; border-radius: 50%; background: var(--fondo); color: var(--c); font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 12px; }
+  .fila .x { flex: 1; line-height: 1.35; }
+  .fila .x b { display: block; font-size: 13px; color: var(--tx); }
+  .fila .e { flex: 0 0 auto; font-weight: 700; font-size: 12px; border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
+  .e.ok { background: #E3F4EA; color: #1E8449; } .e.pe { background: #FFF1CC; color: #9A6A00; } .e.ca { background: #FEF3C7; color: #B45309; }
+  .fila.yo { background: #F2FAF5; border-radius: 10px; padding: 10px 8px; border-top-color: transparent; }
 </style>
 </head>
 <body>
@@ -62,9 +73,28 @@
     setTimeout(function () { var b = document.getElementById('b'); if (b) b.style.width = pct + '%'; }, 60);
     return '<div class="prog"><div class="t"><span>Avance' + (a.mes ? ' de ' + esc(a.mes) : '') + '</span><b>' + a.listas + ' de ' + a.total + ' aprobadas</b></div><div class="track"><i id="b"></i></div></div>';
   }
-  function final(icono, color, titulo, detalle, a) {
-    app.innerHTML = '<div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + avance(a) +
-      '<div class="cerrar">Listo. Ya puedes cerrar esta pestaña.</div>';
+  var mes = null;
+  function ficha(x) {
+    if (!x || !mes) return '';
+    var i = mes.piezas.indexOf(x);
+    return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.corta ? ' · ' + esc(x.corta) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
+  }
+  function lista(yo) {
+    if (!mes || !mes.piezas.length) return '';
+    return '<div class="lista"><h3>Estado de todas las piezas</h3>' + mes.piezas.map(function (x, i) {
+      var e = x.listo ? '<span class="e ok">Aprobada</span>' : (x.cambios ? '<span class="e ca">Con cambios</span>' : '<span class="e pe">Pendiente</span>');
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.corta, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
+    }).join('') + '</div>';
+  }
+  function cargarMes() { return api({ op: 'mes' }).then(function (r) { if (r && r.ok) { mes = r; marca(r.marca); } }).catch(function () {}); }
+  function pieza(idp) { return mes ? mes.piezas.filter(function (x) { return x.id === idp; })[0] : null; }
+  function final(icono, color, titulo, detalle, a, idp) {
+    cargarMes().then(function () {
+      var x = pieza(idp);
+      var av = mes ? { listas: mes.piezas.filter(function (y) { return y.listo; }).length, total: mes.piezas.length, mes: mes.avance && mes.avance.mes } : a;
+      app.innerHTML = '<div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + ficha(x) + avance(av) + lista(idp) +
+        '<div class="cerrar">Listo. Ya puedes cerrar esta pestaña.</div>';
+    });
   }
   function error(msg) { app.innerHTML = '<div class="ico" style="background:#B42318">' + ALERTA + '</div><h1>No se pudo completar</h1><div class="tema">' + esc(msg) + '</div>'; }
   function fallo(r) {
@@ -79,7 +109,7 @@
       if (!r.ok) return fallo(r);
       marca(r.marca);
       if (accion === 'aprobartodo') final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance);
-      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance);
+      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id);
     }).catch(red);
   } else if (accion === 'cambio') {
     api({ op: 'pieza' }).then(function (r) {
@@ -93,8 +123,8 @@
         b.disabled = true; b.textContent = 'Enviando…';
         api({ op: 'cambio', c: c }).then(function (x) {
           if (!x.ok) throw 0;
-          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', 'Ajustamos el texto y la pieza quedó aprobada.', x.avance);
-          else final(LAPIZ, '#E0A100', 'Cambio enviado', 'El equipo lo aplica y te llega la pieza corregida.', x.avance);
+          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>Ajustamos el texto y la pieza quedó aprobada.', x.avance, id);
+          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>El equipo lo aplica y te llega la pieza corregida.', x.avance, id);
         }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = 'No se pudo enviar. Intenta de nuevo.'; });
       };
     }).catch(red);
