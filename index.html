@@ -121,7 +121,7 @@
         var c = document.getElementById('c').value.trim(), b = this;
         if (!c) { document.getElementById('c').focus(); return; }
         b.disabled = true; b.textContent = 'Enviando…';
-        api({ op: 'cambio', c: c }).then(function (x) {
+        api({ op: 'cambio', nota: c }).then(function (x) {
           if (!x.ok) throw 0;
           if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>Ajustamos el texto y la pieza quedó aprobada.', x.avance, id);
           else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>El equipo lo aplica y te llega la pieza corregida.', x.avance, id);
