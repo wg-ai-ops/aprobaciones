@@ -9,118 +9,201 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root { --c: #0060AF; --a: #FDBE18; --tx: #1E2A3B; --gr: #5B6676; --fondo: #EEF3F9; }
+  :root { --c: #0060AF; --a: #FDBE18; --tx: #1E2A3B; --gr: #5B6676; --fondo: #EEF3F9; --ok: #1E8449; --okf: #E3F4EA; --cam: #B45309; --camf: #FEF3C7; }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body { margin: 0; background: var(--fondo); font-family: Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--tx); }
-  .top { background: var(--c); color: #fff; text-align: center; padding: 22px 16px; font-weight: 700; font-size: 16px; letter-spacing: .3px; }
-  .wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
-  .card { background: #fff; border-radius: 18px; padding: 26px 20px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
-  .ico { width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
-  .ico svg { width: 40px; height: 40px; }
-  h1 { font-size: 23px; margin: 0; line-height: 1.25; }
-  .sub { color: var(--gr); font-size: 16px; margin-top: 8px; line-height: 1.45; }
-  .tema { font-size: 17px; font-weight: 600; margin-top: 10px; }
-  .prog { background: var(--fondo); border-radius: 14px; padding: 16px; margin-top: 22px; text-align: left; }
-  .prog .t { font-size: 14px; color: var(--gr); display: flex; justify-content: space-between; gap: 10px; }
-  .prog .t b { color: var(--c); }
-  .bar { background: #DCE4EE; border-radius: 10px; height: 12px; margin-top: 10px; overflow: hidden; }
-  .bar i { display: block; height: 12px; background: var(--c); border-radius: 10px; width: 0; transition: width 1.1s ease; }
-  .quedan { margin-top: 16px; font-size: 15px; color: var(--gr); }
-  .cerrar { margin-top: 18px; font-size: 14px; color: #8A93A3; }
-  .spin { width: 46px; height: 46px; border: 5px solid #DCE4EE; border-top-color: var(--c); border-radius: 50%; animation: g 0.9s linear infinite; margin: 10px auto 18px; }
+  .top { background: var(--c); color: #fff; text-align: center; padding: 22px 16px 18px; }
+  .top .m { font-size: 13px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; opacity: .85; }
+  .top h1 { font-size: 22px; margin: 6px 0 0; line-height: 1.25; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff; box-shadow: 0 2px 10px rgba(20,30,50,.08); padding: 12px 16px; }
+  .bar .in { max-width: 600px; margin: 0 auto; }
+  .bar .t { display: flex; justify-content: space-between; font-size: 14px; color: var(--gr); gap: 10px; }
+  .bar .t b { color: var(--c); }
+  .track { background: #DCE4EE; border-radius: 10px; height: 10px; margin-top: 8px; overflow: hidden; }
+  .track i { display: block; height: 10px; width: 0; background: var(--ok); border-radius: 10px; transition: width .6s ease; }
+  .wrap { max-width: 600px; margin: 0 auto; padding: 18px 14px 60px; }
+  .aviso { background: #fff; border-radius: 14px; padding: 14px 16px; font-size: 14px; color: var(--gr); text-align: center; margin-bottom: 16px; line-height: 1.5; }
+  .card { background: #fff; border-radius: 18px; border: 2px solid transparent; padding: 16px 14px 18px; margin-bottom: 18px; transition: border-color .3s, background .3s; scroll-margin-top: 80px; }
+  .card.ok { border-color: var(--ok); }
+  .card.cam { border-color: #F2C46D; }
+  .head { text-align: center; }
+  .chip { display: inline-block; font-weight: 700; font-size: 12px; border-radius: 20px; padding: 5px 12px; margin: 0 2px; }
+  .num { background: var(--fondo); color: var(--c); letter-spacing: .5px; }
+  .fec { background: var(--a); color: var(--tx); }
+  h2 { font-size: 19px; line-height: 1.3; margin: 12px 0 0; text-align: center; }
+  .trata { color: var(--gr); font-size: 14px; text-align: center; margin-top: 4px; line-height: 1.45; }
+  .meta { text-align: center; color: var(--gr); font-size: 13px; margin-top: 8px; }
+  .img { margin-top: 14px; border-radius: 12px; overflow: hidden; background: var(--fondo); min-height: 120px; display: flex; align-items: center; justify-content: center; color: var(--gr); font-size: 13px; }
+  .img img { width: 100%; display: block; }
+  .ver { display: block; text-align: center; font-size: 14px; font-weight: 600; color: var(--c); margin-top: 8px; }
+  .copy { white-space: pre-wrap; background: var(--fondo); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.5; margin-top: 12px; }
+  .acc { display: flex; gap: 10px; margin-top: 14px; }
+  button { font: 700 15px Poppins, Arial, sans-serif; border-radius: 12px; padding: 14px 8px; cursor: pointer; flex: 1; border: 2px solid var(--c); }
+  .ap { background: var(--c); color: #fff; }
+  .pc { background: #fff; color: var(--c); }
+  button:disabled { opacity: .55; cursor: default; }
+  .estado { display: none; margin-top: 14px; border-radius: 12px; padding: 12px; text-align: center; font-weight: 700; font-size: 15px; }
+  .card.ok .estado { display: block; background: var(--okf); color: var(--ok); }
+  .card.cam .estado { display: block; background: var(--camf); color: var(--cam); }
+  .card.ok .acc, .card.cam .acc { display: none; }
+  .otra { display: block; text-align: center; font-size: 13px; color: var(--gr); margin-top: 8px; text-decoration: underline; cursor: pointer; background: none; border: 0; padding: 0; font-weight: 500; width: 100%; }
+  .card:not(.ok):not(.cam) .otra { display: none; }
+  .caja { display: none; margin-top: 14px; }
+  .caja.on { display: block; }
+  .caja label { font-weight: 700; font-size: 15px; display: block; }
+  .caja .h { color: var(--gr); font-size: 13px; margin: 2px 0 8px; }
+  textarea { width: 100%; font: 15px/1.5 Poppins, Arial, sans-serif; padding: 12px; border: 2px solid var(--c); border-radius: 12px; min-height: 110px; color: var(--tx); resize: vertical; }
+  .caja .acc { display: flex !important; }
+  .todo { background: #FFF6DC; border: 2px solid var(--a); border-radius: 18px; padding: 18px 16px; text-align: center; }
+  .todo h3 { margin: 0; font-size: 18px; }
+  .todo p { margin: 4px 0 12px; color: var(--gr); font-size: 14px; }
+  .todo button { width: 100%; }
+  .err { color: #B42318; font-size: 13px; text-align: center; margin-top: 8px; }
+  .spin { width: 42px; height: 42px; border: 5px solid #DCE4EE; border-top-color: var(--c); border-radius: 50%; animation: g .9s linear infinite; margin: 40px auto 14px; }
   @keyframes g { to { transform: rotate(360deg); } }
-  .chip { display: inline-block; background: var(--fondo); color: var(--c); font-weight: 700; font-size: 12px; border-radius: 20px; padding: 5px 12px; letter-spacing: .4px; }
-  .meta { color: var(--gr); font-size: 14px; margin-top: 8px; }
-  .img { width: 100%; border-radius: 12px; margin-top: 16px; border: 1px solid #E1E8F0; display: block; }
-  .copy { white-space: pre-wrap; text-align: left; background: var(--fondo); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; margin-top: 14px; }
-  label { display: block; text-align: left; font-weight: 700; font-size: 17px; margin-top: 22px; }
-  .help { text-align: left; color: var(--gr); font-size: 14px; margin: 4px 0 10px; }
-  textarea { width: 100%; font: 16px/1.5 Poppins, Arial, sans-serif; padding: 14px; border: 2px solid var(--c); border-radius: 12px; resize: vertical; min-height: 130px; color: var(--tx); }
-  button { margin-top: 16px; width: 100%; background: var(--c); color: #fff; border: 0; padding: 16px; border-radius: 12px; font: 700 17px Poppins, Arial, sans-serif; cursor: pointer; }
-  button:disabled { opacity: .6; cursor: default; }
-  .err { color: #B42318; }
-  .pie { text-align: center; color: #9AA3B2; font-size: 12px; margin-top: 22px; }
+  .fin { text-align: center; color: var(--gr); font-size: 13px; margin-top: 16px; }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.015); } 100% { transform: scale(1); } }
+  .card.flash { animation: pop .5s ease; }
 </style>
 </head>
 <body>
-<div class="top" id="marca">Aprobación de contenido</div>
-<div class="wrap"><div class="card" id="app"><div class="spin"></div><div class="sub">Cargando…</div></div>
-<div class="pie">Los cambios quedan registrados en la parrilla al instante.</div></div>
+<div class="top"><div class="m" id="marca">Aprobación de contenido</div><h1 id="tit">Propuesta de contenido</h1></div>
+<div class="bar" id="bar" style="display:none"><div class="in"><div class="t"><span id="bt">Avance</span><b id="bn"></b></div><div class="track"><i id="bi"></i></div></div></div>
+<div class="wrap" id="app"><div class="spin"></div><div class="fin">Cargando las piezas…</div></div>
 <script>
 (function () {
   var p = new URLSearchParams(location.search);
-  var s = p.get('s') || '', accion = p.get('accion') || '', id = p.get('id') || '', t = p.get('t') || '';
-  var app = document.getElementById('app');
-  var ICON = {
-    ok: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg>',
-    lapiz: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6l8 8-18 18H8v-8z"/><path d="M22 10l8 8"/></svg>',
-    alerta: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M20 10v13"/><path d="M20 30v.5"/></svg>'
-  };
+  var s = p.get('s') || '', accion = p.get('accion') || 'revisar', id0 = p.get('id') || '', t = p.get('t') || '';
+  var app = document.getElementById('app'), datos = null;
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function marca(m) {
-    if (!m) return;
-    if (m.color) document.documentElement.style.setProperty('--c', m.color);
-    if (m.acento) document.documentElement.style.setProperty('--a', m.acento);
-    if (m.nombre) { document.getElementById('marca').textContent = m.nombre + ' · Aprobación de contenido'; document.title = m.nombre + ' · Aprobación'; }
-  }
-  function avance(a) {
-    if (!a || !a.total) return '';
-    var pct = Math.max(3, Math.round(100 * a.listas / a.total));
-    var q = a.quedan ? (a.quedan === 1 ? 'Queda 1 pieza por revisar.' : 'Quedan ' + a.quedan + ' piezas por revisar.') : 'Ya no quedan piezas pendientes.';
-    setTimeout(function () { var b = document.getElementById('b'); if (b) b.style.width = pct + '%'; }, 80);
-    return '<div class="prog"><div class="t"><span>Avance' + (a.mes ? ' de ' + esc(a.mes) : '') + '</span><b>' + a.listas + ' de ' + a.total + ' aprobadas</b></div><div class="bar"><i id="b"></i></div></div><div class="quedan">' + q + '</div>';
-  }
-  function final(icono, color, titulo, detalle, a) {
-    app.innerHTML = '<div class="ico" style="background:' + color + '">' + ICON[icono] + '</div><h1>' + titulo + '</h1>' + (detalle || '') + avance(a) +
-      '<div class="cerrar">Ya puedes cerrar esta pestaña y volver al correo.</div>';
-  }
-  function error(msg) { final('alerta', '#B42318', 'No se pudo completar', '<div class="sub">' + esc(msg) + '</div>'); }
   function api(params) {
-    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id);
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t);
     Object.keys(params).forEach(function (k) { u += '&' + k + '=' + encodeURIComponent(params[k]); });
     return fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); });
   }
-  function fallo(r) {
-    marca(r && r.marca);
-    if (r && r.error === 'token') return error('Este enlace ya no es válido. Usa el botón del correo más reciente.');
-    if (r && r.error === 'pieza') return error('No encontramos esta pieza en la parrilla.');
-    error('Intenta de nuevo en unos segundos. Si sigue fallando, avisa al equipo de marketing.');
+  function marca(m) {
+    if (!m) return;
+    var r = document.documentElement.style;
+    if (m.color) r.setProperty('--c', m.color);
+    if (m.acento) r.setProperty('--a', m.acento);
+    if (m.nombre) { document.getElementById('marca').textContent = m.nombre; document.title = m.nombre + ' · Aprobación'; }
+  }
+  function error(msg) { app.innerHTML = '<div class="aviso" style="margin-top:30px"><b style="color:#B42318;font-size:17px">No se pudo abrir</b><br>' + esc(msg) + '</div>'; }
+  function avance() {
+    var l = datos.piezas, ok = l.filter(function (x) { return x.listo; }).length, n = l.length;
+    var pend = l.filter(function (x) { return !x.listo && !x.cambios; }).length;
+    document.getElementById('bar').style.display = 'block';
+    document.getElementById('bt').textContent = pend ? (pend === 1 ? 'Falta 1 pieza' : 'Faltan ' + pend + ' piezas') + (datos.limite ? ' · antes del ' + datos.limite : '') : '¡Todo revisado!';
+    document.getElementById('bn').textContent = ok + ' de ' + n + ' aprobadas';
+    document.getElementById('bi').style.width = (n ? Math.max(2, Math.round(100 * ok / n)) : 0) + '%';
+    var td = document.getElementById('todo');
+    if (td) { td.style.display = pend > 1 ? 'block' : 'none'; var b = document.getElementById('bt-todo'); if (b && !b.dataset.c) b.textContent = 'Aprobar las ' + pend + ' piezas pendientes'; }
+  }
+  function marcar(x, card) {
+    card.classList.toggle('ok', !!x.listo); card.classList.toggle('cam', !x.listo && !!x.cambios);
+    card.querySelector('.estado').textContent = x.listo ? '✓ Aprobada' : (x.cambios ? '✎ Cambio enviado: el equipo lo aplica' : '');
+  }
+  function tarjeta(x, i, n) {
+    var d = document.createElement('div'); d.className = 'card'; d.id = 'p-' + x.id;
+    var ver = { video: 'Ver el video completo', carrusel: 'Ver el carrusel lámina por lámina', articulo: 'Ver la portada', fija: 'Ver en tamaño real' }[x.tipo] || 'Ver el diseño';
+    d.innerHTML = '<div class="head"><span class="chip num">PIEZA ' + (i + 1) + ' DE ' + n + '</span>' + (x.corta ? '<span class="chip fec">' + esc(x.corta) + '</span>' : '') + '</div>' +
+      '<h2>' + esc(x.tema) + '</h2>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') +
+      '<div class="meta">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>' +
+      (x.img ? '<div class="img" data-id="' + esc(x.id) + '">Cargando diseño…</div>' : '<div class="img">Diseño en preparación</div>') +
+      (x.diseno ? '<a class="ver" href="' + esc(x.diseno) + '" target="_blank" rel="noopener">' + ver + ' ↗</a>' : '') +
+      (x.copy ? '<div class="copy">' + esc(x.copy) + '</div>' : '') +
+      '<div class="estado"></div><button class="otra">Pedir otro cambio</button>' +
+      '<div class="acc"><button class="ap">✓ Aprobar</button><button class="pc">✎ Pedir cambio</button></div>' +
+      '<div class="caja"><label>¿Qué quieres cambiar?</label><div class="h">Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.</div><textarea maxlength="1500"></textarea><div class="acc"><button class="ap env">Enviar cambio</button><button class="pc can">Cancelar</button></div></div>' +
+      '<div class="err"></div>';
+    marcar(x, d);
+    var err = d.querySelector('.err'), caja = d.querySelector('.caja');
+    d.querySelector('.acc .ap').onclick = function () {
+      var b = this; b.disabled = true; b.textContent = 'Aprobando…'; err.textContent = '';
+      api({ op: 'aprobar', id: x.id }).then(function (r) {
+        if (!r.ok) throw 0;
+        x.listo = true; x.cambios = false; marcar(x, d); d.classList.add('flash'); avance(); siguiente(d);
+      }).catch(function () { b.disabled = false; b.textContent = '✓ Aprobar'; err.textContent = 'No se pudo registrar. Revisa tu conexión e intenta de nuevo.'; });
+    };
+    function abrir() { caja.classList.add('on'); d.querySelector('.acc').style.display = 'none'; d.querySelector('.otra').style.display = 'none'; caja.querySelector('textarea').focus(); }
+    d.querySelector('.acc .pc').onclick = abrir;
+    d.querySelector('.otra').onclick = abrir;
+    caja.querySelector('.can').onclick = function () { caja.classList.remove('on'); d.querySelector('.acc').style.display = ''; d.querySelector('.otra').style.display = ''; };
+    caja.querySelector('.env').onclick = function () {
+      var c = caja.querySelector('textarea').value.trim(), b = this;
+      if (!c) { caja.querySelector('textarea').focus(); return; }
+      b.disabled = true; b.textContent = 'Enviando…'; err.textContent = '';
+      api({ op: 'cambio', id: x.id, c: c }).then(function (r) {
+        if (!r.ok) throw 0;
+        if (r.aplicado) { x.listo = true; x.cambios = false; d.querySelector('.estado').textContent = ''; } else { x.listo = false; x.cambios = true; }
+        caja.classList.remove('on'); d.querySelector('.acc').style.display = ''; d.querySelector('.otra').style.display = '';
+        caja.querySelector('textarea').value = ''; b.disabled = false; b.textContent = 'Enviar cambio';
+        marcar(x, d); if (r.aplicado) d.querySelector('.estado').textContent = '✓ Cambio aplicado y aprobada'; d.classList.add('flash'); avance(); siguiente(d);
+      }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; err.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; });
+    };
+    return d;
+  }
+  function siguiente(d) {
+    setTimeout(function () {
+      var n = d.nextElementSibling;
+      while (n && n.classList && n.classList.contains('card') && (n.classList.contains('ok') || n.classList.contains('cam'))) n = n.nextElementSibling;
+      if (n && n.classList && n.classList.contains('card')) n.scrollIntoView({ block: 'start' });
+    }, 650);
+  }
+  function imagenes() {
+    var cajas = [].slice.call(document.querySelectorAll('.img[data-id]')), k = 0;
+    function una() {
+      if (k >= cajas.length) return;
+      var c = cajas[k++];
+      api({ op: 'img', id: c.getAttribute('data-id') }).then(function (r) {
+        c.innerHTML = r.ok && r.img ? '<img alt="Diseño" src="' + r.img + '">' : 'Vista previa no disponible';
+      }).catch(function () { c.textContent = 'Vista previa no disponible'; }).then(function () { una(); });
+    }
+    una(); una();
+  }
+  function pintar() {
+    var l = datos.piezas;
+    app.innerHTML = '<div class="aviso">Revisa cada pieza y apruébala o pide un cambio. Todo se guarda en la parrilla al instante; no necesitas volver al correo.</div>';
+    l.forEach(function (x, i) { app.appendChild(tarjeta(x, i, l.length)); });
+    var td = document.createElement('div'); td.className = 'todo'; td.id = 'todo';
+    td.innerHTML = '<h3>¿Todo en orden?</h3><p>Aprueba de una vez las piezas que faltan.</p><button class="ap" id="bt-todo">Aprobar todas</button><div class="err" id="err-todo"></div>';
+    app.appendChild(td);
+    var fin = document.createElement('div'); fin.className = 'fin'; fin.textContent = 'Cada aprobación queda registrada con fecha y hora en la parrilla.'; app.appendChild(fin);
+    var bt = document.getElementById('bt-todo');
+    bt.onclick = function () {
+      if (!bt.dataset.c) { bt.dataset.c = '1'; bt.textContent = 'Toca otra vez para confirmar'; setTimeout(function () { if (bt.dataset.c === '1') { delete bt.dataset.c; avance(); } }, 4000); return; }
+      bt.dataset.c = '2'; bt.disabled = true; bt.textContent = 'Aprobando…';
+      api({ op: 'aprobartodo' }).then(function (r) {
+        if (!r.ok) throw 0;
+        datos.piezas.forEach(function (x) { if (!x.listo && !x.cambios) { x.listo = true; var c = document.getElementById('p-' + x.id); if (c) { marcar(x, c); c.classList.add('flash'); } } });
+        delete bt.dataset.c; bt.disabled = false; avance();
+      }).catch(function () { delete bt.dataset.c; bt.disabled = false; avance(); document.getElementById('err-todo').textContent = 'No se pudo registrar. Intenta de nuevo.'; });
+    };
+    avance(); imagenes();
+  }
+  function cargar() {
+    return api({ op: 'mes' }).then(function (r) {
+      if (!r.ok) { marca(r.marca); throw r; }
+      datos = r; marca(r.marca);
+      var m = (r.avance && r.avance.mes) || '';
+      document.getElementById('tit').textContent = 'Propuesta de contenido' + (m ? ' de ' + m : '');
+      pintar();
+    });
   }
   if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
-
-  if (accion === 'aprobar' || accion === 'aprobartodo') {
-    app.innerHTML = '<div class="spin"></div><div class="sub">Registrando la aprobación…</div>';
-    api({ op: accion }).then(function (r) {
-      if (!r.ok) return fallo(r);
-      marca(r.marca);
-      if (accion === 'aprobartodo') final('ok', '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance);
-      else final('ok', '#1E8449', r.ya ? 'Esta pieza ya estaba aprobada' : 'Pieza aprobada', '<div class="tema">' + esc(r.tema) + '</div>', r.avance);
-    }).catch(function () { error('No hubo conexión con la parrilla. Revisa tu internet e intenta de nuevo.'); });
-  } else if (accion === 'cambio') {
-    api({ op: 'pieza' }).then(function (r) {
-      if (!r.ok) return fallo(r);
-      marca(r.marca);
-      app.innerHTML = '<span class="chip">PEDIR UN CAMBIO</span><h1 style="margin-top:12px">' + esc(r.tema) + '</h1>' +
-        '<div class="meta">' + esc([r.formato, r.red, r.fecha].filter(Boolean).join(' · ')) + '</div>' +
-        (r.img ? '<img class="img" alt="Diseño" src="' + r.img + '">' : '') +
-        (r.copy ? '<div class="copy">' + esc(r.copy) + '</div>' : '') +
-        '<label for="c">¿Qué quieres cambiar?</label><div class="help">Por ejemplo: cambiar "prácticas" por "prácticas profesionales", o usar otra foto.</div>' +
-        '<textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button>';
-      document.getElementById('e').onclick = function () {
-        var c = document.getElementById('c').value.trim(), b = this;
-        if (!c) { document.getElementById('c').focus(); return; }
-        b.disabled = true; b.textContent = 'Enviando…';
-        api({ op: 'cambio', c: c }).then(function (x) {
-          if (!x.ok) { b.disabled = false; b.textContent = 'Enviar cambio'; return fallo(x); }
-          if (x.aplicado) final('ok', '#1E8449', 'Cambio aplicado', '<div class="sub">Ajustamos el texto y la pieza quedó aprobada.</div>', x.avance);
-          else final('lapiz', '#E0A100', 'Cambio recibido', '<div class="sub">El equipo lo aplica y te llega la pieza corregida para aprobarla.</div>', x.avance);
-        }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; alertaRed(); });
-      };
-    }).catch(function () { error('No hubo conexión con la parrilla. Revisa tu internet e intenta de nuevo.'); });
-  } else {
-    error('No reconocimos esta acción. Usa el botón del correo.');
-  }
-  function alertaRed() { var h = document.querySelector('.help'); if (h) { h.className = 'help err'; h.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; } }
+  var previo = Promise.resolve();
+  if (accion === 'aprobar' && id0) previo = api({ op: 'aprobar', id: id0 }).catch(function () {});
+  previo.then(cargar).then(function () {
+    if (id0) {
+      var c = document.getElementById('p-' + id0);
+      if (c) { setTimeout(function () { c.scrollIntoView({ block: 'start' }); c.classList.add('flash'); if (accion === 'cambio') { var b = c.querySelector('.acc .pc'); if (b && c.querySelector('.acc').offsetParent) b.click(); else c.querySelector('.otra').click(); } }, 200); }
+    }
+    if (accion === 'aprobartodo') { var b = document.getElementById('bt-todo'); if (b) b.scrollIntoView(); }
+  }).catch(function (r) {
+    if (r && r.error === 'token') return error('Este enlace ya no es válido. Usa el botón del correo más reciente.');
+    error('No hubo conexión con la parrilla. Revisa tu internet e intenta de nuevo en unos segundos.');
+  });
 })();
 </script>
 </body>
