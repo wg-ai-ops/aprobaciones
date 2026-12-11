@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Aprobación de contenido</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --c: #0060AF; --a: #FDBE18; --tx: #1E2A3B; --gr: #5B6676; --fondo: #EEF3F9; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); font-family: Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: var(--tx); }
+  .top { background: var(--c); color: #fff; text-align: center; padding: 22px 16px; font-weight: 700; font-size: 16px; letter-spacing: .3px; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
+  .card { background: #fff; border-radius: 18px; padding: 26px 20px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+  .ico { width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; }
+  .ico svg { width: 40px; height: 40px; }
+  h1 { font-size: 23px; margin: 0; line-height: 1.25; }
+  .sub { color: var(--gr); font-size: 16px; margin-top: 8px; line-height: 1.45; }
+  .tema { font-size: 17px; font-weight: 600; margin-top: 10px; }
+  .prog { background: var(--fondo); border-radius: 14px; padding: 16px; margin-top: 22px; text-align: left; }
+  .prog .t { font-size: 14px; color: var(--gr); display: flex; justify-content: space-between; gap: 10px; }
+  .prog .t b { color: var(--c); }
+  .bar { background: #DCE4EE; border-radius: 10px; height: 12px; margin-top: 10px; overflow: hidden; }
+  .bar i { display: block; height: 12px; background: var(--c); border-radius: 10px; width: 0; transition: width 1.1s ease; }
+  .quedan { margin-top: 16px; font-size: 15px; color: var(--gr); }
+  .cerrar { margin-top: 18px; font-size: 14px; color: #8A93A3; }
+  .spin { width: 46px; height: 46px; border: 5px solid #DCE4EE; border-top-color: var(--c); border-radius: 50%; animation: g 0.9s linear infinite; margin: 10px auto 18px; }
+  @keyframes g { to { transform: rotate(360deg); } }
+  .chip { display: inline-block; background: var(--fondo); color: var(--c); font-weight: 700; font-size: 12px; border-radius: 20px; padding: 5px 12px; letter-spacing: .4px; }
+  .meta { color: var(--gr); font-size: 14px; margin-top: 8px; }
+  .img { width: 100%; border-radius: 12px; margin-top: 16px; border: 1px solid #E1E8F0; display: block; }
+  .copy { white-space: pre-wrap; text-align: left; background: var(--fondo); border-radius: 12px; padding: 14px; font-size: 14px; line-height: 1.5; margin-top: 14px; }
+  label { display: block; text-align: left; font-weight: 700; font-size: 17px; margin-top: 22px; }
+  .help { text-align: left; color: var(--gr); font-size: 14px; margin: 4px 0 10px; }
+  textarea { width: 100%; font: 16px/1.5 Poppins, Arial, sans-serif; padding: 14px; border: 2px solid var(--c); border-radius: 12px; resize: vertical; min-height: 130px; color: var(--tx); }
+  button { margin-top: 16px; width: 100%; background: var(--c); color: #fff; border: 0; padding: 16px; border-radius: 12px; font: 700 17px Poppins, Arial, sans-serif; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: default; }
+  .err { color: #B42318; }
+  .pie { text-align: center; color: #9AA3B2; font-size: 12px; margin-top: 22px; }
+</style>
+</head>
+<body>
+<div class="top" id="marca">Aprobación de contenido</div>
+<div class="wrap"><div class="card" id="app"><div class="spin"></div><div class="sub">Cargando…</div></div>
+<div class="pie">Los cambios quedan registrados en la parrilla al instante.</div></div>
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var s = p.get('s') || '', accion = p.get('accion') || '', id = p.get('id') || '', t = p.get('t') || '';
+  var app = document.getElementById('app');
+  var ICON = {
+    ok: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg>',
+    lapiz: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6l8 8-18 18H8v-8z"/><path d="M22 10l8 8"/></svg>',
+    alerta: '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M20 10v13"/><path d="M20 30v.5"/></svg>'
+  };
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function marca(m) {
+    if (!m) return;
+    if (m.color) document.documentElement.style.setProperty('--c', m.color);
+    if (m.acento) document.documentElement.style.setProperty('--a', m.acento);
+    if (m.nombre) { document.getElementById('marca').textContent = m.nombre + ' · Aprobación de contenido'; document.title = m.nombre + ' · Aprobación'; }
+  }
+  function avance(a) {
+    if (!a || !a.total) return '';
+    var pct = Math.max(3, Math.round(100 * a.listas / a.total));
+    var q = a.quedan ? (a.quedan === 1 ? 'Queda 1 pieza por revisar.' : 'Quedan ' + a.quedan + ' piezas por revisar.') : 'Ya no quedan piezas pendientes.';
+    setTimeout(function () { var b = document.getElementById('b'); if (b) b.style.width = pct + '%'; }, 80);
+    return '<div class="prog"><div class="t"><span>Avance' + (a.mes ? ' de ' + esc(a.mes) : '') + '</span><b>' + a.listas + ' de ' + a.total + ' aprobadas</b></div><div class="bar"><i id="b"></i></div></div><div class="quedan">' + q + '</div>';
+  }
+  function final(icono, color, titulo, detalle, a) {
+    app.innerHTML = '<div class="ico" style="background:' + color + '">' + ICON[icono] + '</div><h1>' + titulo + '</h1>' + (detalle || '') + avance(a) +
+      '<div class="cerrar">Ya puedes cerrar esta pestaña y volver al correo.</div>';
+  }
+  function error(msg) { final('alerta', '#B42318', 'No se pudo completar', '<div class="sub">' + esc(msg) + '</div>'); }
+  function api(params) {
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id);
+    Object.keys(params).forEach(function (k) { u += '&' + k + '=' + encodeURIComponent(params[k]); });
+    return fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); });
+  }
+  function fallo(r) {
+    marca(r && r.marca);
+    if (r && r.error === 'token') return error('Este enlace ya no es válido. Usa el botón del correo más reciente.');
+    if (r && r.error === 'pieza') return error('No encontramos esta pieza en la parrilla.');
+    error('Intenta de nuevo en unos segundos. Si sigue fallando, avisa al equipo de marketing.');
+  }
+  if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
+
+  if (accion === 'aprobar' || accion === 'aprobartodo') {
+    app.innerHTML = '<div class="spin"></div><div class="sub">Registrando la aprobación…</div>';
+    api({ op: accion }).then(function (r) {
+      if (!r.ok) return fallo(r);
+      marca(r.marca);
+      if (accion === 'aprobartodo') final('ok', '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance);
+      else final('ok', '#1E8449', r.ya ? 'Esta pieza ya estaba aprobada' : 'Pieza aprobada', '<div class="tema">' + esc(r.tema) + '</div>', r.avance);
+    }).catch(function () { error('No hubo conexión con la parrilla. Revisa tu internet e intenta de nuevo.'); });
+  } else if (accion === 'cambio') {
+    api({ op: 'pieza' }).then(function (r) {
+      if (!r.ok) return fallo(r);
+      marca(r.marca);
+      app.innerHTML = '<span class="chip">PEDIR UN CAMBIO</span><h1 style="margin-top:12px">' + esc(r.tema) + '</h1>' +
+        '<div class="meta">' + esc([r.formato, r.red, r.fecha].filter(Boolean).join(' · ')) + '</div>' +
+        (r.img ? '<img class="img" alt="Diseño" src="' + r.img + '">' : '') +
+        (r.copy ? '<div class="copy">' + esc(r.copy) + '</div>' : '') +
+        '<label for="c">¿Qué quieres cambiar?</label><div class="help">Por ejemplo: cambiar "prácticas" por "prácticas profesionales", o usar otra foto.</div>' +
+        '<textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button>';
+      document.getElementById('e').onclick = function () {
+        var c = document.getElementById('c').value.trim(), b = this;
+        if (!c) { document.getElementById('c').focus(); return; }
+        b.disabled = true; b.textContent = 'Enviando…';
+        api({ op: 'cambio', c: c }).then(function (x) {
+          if (!x.ok) { b.disabled = false; b.textContent = 'Enviar cambio'; return fallo(x); }
+          if (x.aplicado) final('ok', '#1E8449', 'Cambio aplicado', '<div class="sub">Ajustamos el texto y la pieza quedó aprobada.</div>', x.avance);
+          else final('lapiz', '#E0A100', 'Cambio recibido', '<div class="sub">El equipo lo aplica y te llega la pieza corregida para aprobarla.</div>', x.avance);
+        }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; alertaRed(); });
+      };
+    }).catch(function () { error('No hubo conexión con la parrilla. Revisa tu internet e intenta de nuevo.'); });
+  } else {
+    error('No reconocimos esta acción. Usa el botón del correo.');
+  }
+  function alertaRed() { var h = document.querySelector('.help'); if (h) { h.className = 'help err'; h.textContent = 'No se pudo enviar. Revisa tu conexión e intenta de nuevo.'; } }
+})();
+</script>
+</body>
+</html>
