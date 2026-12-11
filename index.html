@@ -77,13 +77,13 @@
   function ficha(x) {
     if (!x || !mes) return '';
     var i = mes.piezas.indexOf(x);
-    return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.corta ? ' · ' + esc(x.corta) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
+    return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.fecha ? ' · ' + esc(x.fecha) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + mes.piezas.map(function (x, i) {
       var e = x.listo ? '<span class="e ok">Aprobada</span>' : (x.cambios ? '<span class="e ca">Con cambios</span>' : '<span class="e pe">Pendiente</span>');
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.corta, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
     }).join('') + '</div>';
   }
   function cargarMes() { return api({ op: 'mes' }).then(function (r) { if (r && r.ok) { mes = r; marca(r.marca); } }).catch(function () {}); }
