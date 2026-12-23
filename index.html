@@ -43,6 +43,27 @@
   .fila .e { flex: 0 0 auto; font-weight: 700; font-size: 12px; border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
   .e.ok { background: #E3F4EA; color: #1E8449; } .e.pe { background: #FFF1CC; color: #9A6A00; } .e.ca { background: #FEF3C7; color: #B45309; }
   .fila.yo { background: #F2FAF5; border-radius: 10px; padding: 10px 8px; border-top-color: transparent; }
+  .fila .q { display: block; font-weight: 500; font-size: 11px; text-align: right; margin-top: 3px; color: var(--gr); }
+  .fila button.mini { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; border-radius: 9px; background: #00998F; }
+  .todo2 { background: #F5B83D; color: #06283A; }
+  /* marcas "de usted" (WIT): letra y botones grandes, pensados para personas mayores */
+  .grande .wrap { max-width: 560px; }
+  .grande h1 { font-size: 27px; }
+  .grande .tema { font-size: 19px; }
+  .grande .id { font-size: 15px; } .grande .det { font-size: 16px; }
+  .grande .prog .t { font-size: 17px; }
+  .grande .track, .grande .track i { height: 16px; }
+  .grande .lista h3 { font-size: 19px; }
+  .grande .fila { font-size: 15px; padding: 14px 0; align-items: center; }
+  .grande .fila .x b { font-size: 17px; }
+  .grande .fila .n { flex-basis: 32px; height: 32px; font-size: 15px; }
+  .grande .e { font-size: 14px; padding: 6px 11px; }
+  .grande .fila .q { font-size: 13px; }
+  .grande .fila button.mini { font-size: 17px; padding: 12px 16px; border-radius: 11px; }
+  .grande .cerrar { font-size: 18px; }
+  .grande label { font-size: 20px; } .grande .help { font-size: 17px; }
+  .grande textarea { font-size: 18px; min-height: 160px; }
+  .grande button { font-size: 20px; padding: 18px; }
 </style>
 </head>
 <body>
@@ -51,14 +72,16 @@
 <script>
 (function () {
   var p = new URLSearchParams(location.search);
-  var s = p.get('s') || '', accion = p.get('accion') || '', id = p.get('id') || '', t = p.get('t') || '';
+  var s = p.get('s') || '', accion = p.get('accion') || '', id = p.get('id') || '', t = p.get('t') || '', q = p.get('q') || '';
+  var usted = false;
+  function T(tu, ud) { return usted ? ud : tu; }
   var app = document.getElementById('app');
   var OK = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg>';
   var LAPIZ = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6l8 8-18 18H8v-8z"/><path d="M22 10l8 8"/></svg>';
   var ALERTA = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M20 10v13"/><path d="M20 30v.5"/></svg>';
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(params) {
-    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id);
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id) + (q ? '&q=' + encodeURIComponent(q) : '');
     Object.keys(params).forEach(function (k) { u += '&' + k + '=' + encodeURIComponent(params[k]); });
     return fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); });
   }
@@ -66,6 +89,7 @@
     if (!m) return;
     if (m.color) document.documentElement.style.setProperty('--c', m.color);
     if (m.nombre) document.getElementById('marca').textContent = m.nombre;
+    if (m.usted) { usted = true; document.body.classList.add('grande'); }
   }
   function avance(a) {
     if (!a || !a.total) return '';
@@ -81,11 +105,27 @@
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
+    var pend = mes.piezas.filter(function (x) { return !x.listo && !x.cambios; }).length;
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + mes.piezas.map(function (x, i) {
-      var e = x.listo ? '<span class="e ok">Aprobada</span>' : (x.cambios ? '<span class="e ca">Con cambios</span>' : '<span class="e pe">Pendiente</span>');
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
-    }).join('') + '</div>';
+      var qn = x.quien && x.quien.n ? '<span class="q">' + esc(x.quien.n) + '</span>' : '';
+      var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Con cambios' + qn + '</span>' :
+        (mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ Aprobar</button>' : '<span class="e pe">Pendiente</span>'));
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
+    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' : '') + '</div>';
   }
+  /* aprobar otras piezas desde la lista, sin volver al correo (solo si la marca lo activa con "botones") */
+  app.addEventListener('click', function (ev) {
+    var b = ev.target.closest('[data-ap],[data-todo]'); if (!b || b.disabled) return;
+    if (b.hasAttribute('data-todo') && !b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = T('Toca otra vez para confirmar', 'Presione otra vez para confirmar'); return; }
+    var esTodo = b.hasAttribute('data-todo'), idp = b.getAttribute('data-ap');
+    b.disabled = true; b.textContent = '…';
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '');
+    fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) throw 0;
+      if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance);
+      else final(OK, '#1E8449', 'Aprobada', esc(r.tema), r.avance, idp);
+    }).catch(function () { b.disabled = false; b.textContent = T('Intenta de nuevo', 'Intente de nuevo'); });
+  });
   function cargarMes() { return api({ op: 'mes' }).then(function (r) { if (r && r.ok) { mes = r; marca(r.marca); } }).catch(function () {}); }
   function pieza(idp) { return mes ? mes.piezas.filter(function (x) { return x.id === idp; })[0] : null; }
   function final(icono, color, titulo, detalle, a, idp) {
@@ -93,14 +133,15 @@
       var x = pieza(idp);
       var av = mes ? { listas: mes.piezas.filter(function (y) { return y.listo; }).length, total: mes.piezas.length, mes: mes.avance && mes.avance.mes } : a;
       app.innerHTML = '<div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + ficha(x) + avance(av) + lista(idp) +
-        '<div class="cerrar">Listo. Ya puedes cerrar esta pestaña.</div>';
+        '<div class="cerrar">' + T('Listo. Ya puedes cerrar esta pestaña.', 'Todo quedó guardado. Puede cerrar esta pestaña.') + '</div>';
     });
   }
+  function ficha2(r) { return r.copy && r.usarCopy ? '<div class="help" style="margin-top:12px">Texto actual:</div><div style="text-align:left;white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--fondo);border-radius:12px;padding:12px">' + esc(r.copy) + '</div>' : ''; }
   function error(msg) { app.innerHTML = '<div class="ico" style="background:#B42318">' + ALERTA + '</div><h1>No se pudo completar</h1><div class="tema">' + esc(msg) + '</div>'; }
   function fallo(r) {
     marca(r && r.marca);
-    if (r && r.error === 'token') return error('Este enlace ya no es válido. Usa el botón del correo más reciente.');
-    error('Intenta de nuevo en unos segundos.');
+    if (r && r.error === 'token') return error(T('Este enlace ya no es válido. Usa el botón del correo más reciente.', 'Este enlace ya no es válido. Use el botón del correo más reciente.'));
+    error(T('Intenta de nuevo en unos segundos.', 'Intente de nuevo en unos segundos.'));
   }
   if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
   var red = function () { error('No hubo conexión. Revisa tu internet e intenta de nuevo.'); };
@@ -115,7 +156,7 @@
     api({ op: 'pieza' }).then(function (r) {
       if (!r.ok) return fallo(r);
       marca(r.marca);
-      app.innerHTML = '<h1>' + esc(r.tema) + '</h1><label for="c">¿Qué quieres cambiar?</label><div class="help">Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div>';
+      app.innerHTML = '<h1>' + esc(r.tema) + '</h1>' + ficha2(r) + '<label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div>';
       document.getElementById('c').focus();
       document.getElementById('e').onclick = function () {
         var c = document.getElementById('c').value.trim(), b = this;
@@ -123,8 +164,8 @@
         b.disabled = true; b.textContent = 'Enviando…';
         api({ op: 'cambio', nota: c }).then(function (x) {
           if (!x.ok) throw 0;
-          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>Ajustamos el texto y la pieza quedó aprobada.', x.avance, id);
-          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>El equipo lo aplica y te llega la pieza corregida.', x.avance, id);
+          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id);
+          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), x.avance, id);
         }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = 'No se pudo enviar. Intenta de nuevo.'; });
       };
     }).catch(red);
