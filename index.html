@@ -47,18 +47,34 @@
   .fila button.mini { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; border-radius: 9px; background: #00998F; }
   .todo2 { background: #F5B83D; color: #06283A; }
   .guia { background: var(--fondo); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
-  .fila .ver { display: block; margin-top: 6px; color: var(--c); font-weight: 700; font-size: 13px; cursor: pointer; background: none; border: 0; padding: 0; width: auto; text-decoration: underline; }
-  .panel { display: none; padding: 4px 0 14px 36px; }
-  .panel.abierto { display: block; }
-  .panel img { width: 100%; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
-  .panel .cargando { font-size: 13px; color: var(--gr); padding: 18px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
-  .panel .chip { display: inline-block; font-size: 12px; font-weight: 600; color: var(--gr); border: 1px solid #D5DEE8; border-radius: 20px; padding: 2px 9px; margin: 10px 0 6px; }
-  .panel .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
-  .panel .copy { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--fondo); border-radius: 12px; padding: 12px; }
-  .panel .acc { display: flex; gap: 8px; margin-top: 10px; }
-  .panel .acc button, .panel .acc a { flex: 1; margin: 0; text-align: center; text-decoration: none; border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 14px; }
-  .panel .acc button { background: #00998F; color: #fff; }
-  .panel .acc .cam { background: #fff; color: #B7791F; border: 2px solid #E0A100; }
+  .fila.abre { cursor: pointer; }
+  .fila .bt { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 10px; }
+  .fila .bt .e { text-align: left; } .fila .bt .q { display: inline; margin: 0 0 0 4px; }
+  .fila.abre { align-items: flex-start; }
+  .fila .ver { display: inline-block; margin: 0; width: auto; padding: 6px 12px; font-size: 13px; font-weight: 700; color: var(--c); background: #fff; border: 1.5px solid var(--c); border-radius: 9px; }
+  /* pieza completa: sube desde abajo en el teléfono; ventana al centro en la computadora */
+  .velo { position: fixed; inset: 0; background: rgba(15,25,40,.55); z-index: 20; display: flex; align-items: flex-end; justify-content: center; }
+  .hoja { background: #fff; width: 100%; max-height: 94vh; overflow: auto; border-radius: 18px 18px 0 0; text-align: left; display: flex; flex-direction: column; }
+  .hoja .cab { position: sticky; top: 0; background: #fff; display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #E6ECF3; z-index: 1; }
+  .hoja .cab .t { flex: 1; font-weight: 700; font-size: 16px; line-height: 1.3; }
+  .meta { display: block; font-weight: 500; color: var(--gr); font-size: 13px; margin-top: 3px; }
+  .idi { display: inline-block; font-weight: 700; color: var(--c); background: var(--fondo); border-radius: 20px; padding: 1px 9px; margin-left: 4px; white-space: nowrap; }
+  .hoja .cerrarx { width: auto; margin: 0; padding: 10px 14px; background: var(--fondo); color: var(--tx); font-size: 15px; border-radius: 10px; flex: 0 0 auto; }
+  .hoja .cuerpo { padding: 16px; display: grid; gap: 14px; flex: 1; }
+  .pz img { width: 100%; max-height: 60vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
+  .hoja .pz img { max-height: 44vh; }
+  .cargando { font-size: 13px; color: var(--gr); padding: 40px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
+  .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
+  .copy { white-space: pre-wrap; font-size: 14px; line-height: 1.55; background: var(--fondo); border-radius: 12px; padding: 12px 14px; text-align: left; }
+  .hoja .pie { position: sticky; bottom: 0; background: #fff; padding: 12px 16px 16px; border-top: 1px solid #E6ECF3; }
+  .hoja .pie .aviso { font-size: 13px; color: #B45309; margin-bottom: 8px; text-align: center; }
+  .hoja .acc { display: flex; gap: 10px; }
+  .hoja .acc button, .hoja .acc a { flex: 1; margin: 0; text-align: center; text-decoration: none; border-radius: 12px; padding: 13px 8px; font: 700 15px Poppins, Arial, sans-serif; }
+  .hoja .acc button { background: #00998F; color: #fff; }
+  .hoja .acc .cam { background: #fff; color: #B7791F; border: 2px solid #E0A100; }
+  .hoja .ya { text-align: center; font-weight: 700; color: #1E8449; background: #E3F4EA; border-radius: 12px; padding: 13px; font-size: 15px; }
+  .cambio { text-align: left; } .cambio .pz { margin-bottom: 4px; }
+  .cambio h1 { text-align: left; }
   .nota { font-size: 12px; color: var(--gr); text-align: center; margin-top: 6px; }
   /* marcas "de usted" (WIT): letra y botones grandes, pensados para personas mayores */
   .grande .wrap { max-width: 560px; }
@@ -78,9 +94,23 @@
   .grande label { font-size: 20px; } .grande .help { font-size: 17px; }
   .grande textarea { font-size: 18px; min-height: 160px; }
   .grande button { font-size: 20px; padding: 18px; }
-  .grande .guia { font-size: 16px; } .grande .fila .ver { font-size: 16px; padding: 0; }
-  .grande .panel { padding-left: 0; } .grande .panel .copy { font-size: 17px; } .grande .panel .trata { font-size: 16px; } .grande .panel .chip { font-size: 14px; }
-  .grande .panel .acc button, .grande .panel .acc a { font-size: 18px; padding: 15px 8px; } .grande .nota { font-size: 15px; }
+  .grande .guia { font-size: 16px; } .grande .fila .ver { font-size: 16px; padding: 8px 14px; }
+  .grande .hoja .cab .t { font-size: 19px; } .grande .meta { font-size: 15px; } .grande .hoja .cerrarx { font-size: 17px; padding: 12px 16px; }
+  .grande .copy { font-size: 17px; } .grande .trata { font-size: 16px; } .grande .hoja .pie .aviso { font-size: 15px; }
+  .grande .hoja .acc button, .grande .hoja .acc a { font-size: 18px; padding: 16px 8px; } .grande .hoja .ya { font-size: 18px; } .grande .nota { font-size: 15px; }
+  /* computadora: aprovechar el ancho; en el teléfono todo queda en una columna */
+  @media (min-width: 820px) {
+    .wrap.ancho, .grande .wrap.ancho { max-width: 1080px; }
+    #app.dos { display: grid; grid-template-columns: 360px 1fr; gap: 40px; align-items: start; padding: 34px; }
+    #app.dos .col1 { position: sticky; top: 20px; }
+    #app.dos .lista { margin-top: 0; }
+    .velo { align-items: center; padding: 28px; }
+    .hoja { max-width: 960px; border-radius: 18px; max-height: 90vh; }
+    .hoja .cuerpo { grid-template-columns: 1.05fr 1fr; align-items: start; gap: 24px; padding: 20px; }
+    .hoja .pz img { max-height: calc(90vh - 230px); }
+    .cambio.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: left; align-items: start; }
+    .cambio.dos label { margin-top: 0; }
+  }
 </style>
 </head>
 <body>
@@ -123,12 +153,13 @@
   function enlace(acc, idp) {
     return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '');
   }
-  function panel(x) {
-    var acc = (x.listo ? '' : '<button class="mini" data-ap="' + esc(x.id) + '">' + (x.cambios ? '✓ Aprobar así como está' : '✓ Aprobar') + '</button>') +
-      '<a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a>';
-    return '<div class="panel" id="p-' + esc(x.id) + '">' + (x.diseno ? '<div class="img" data-img="' + esc(x.id) + '"><div class="cargando">' + T('Cargando el diseño…', 'Cargando el diseño…') + '</div></div>' : '') +
-      (x.idioma ? '<span class="chip">' + (/ingl/i.test(x.idioma) ? 'En inglés' : 'En español') + '</span>' : '') +
-      (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div><div class="acc">' + acc + '</div></div>';
+  function idioma(x) { return x && x.idioma ? '<span class="idi">' + (/ingl/i.test(x.idioma) ? 'En inglés' : 'En español') + '</span>' : ''; }
+  function meta(x) { return '<span class="meta">' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + ' ' + idioma(x) + '</span>'; }
+  function imagen(idp, caja) {
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
+    fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      caja.innerHTML = r && r.img ? '<img alt="Diseño de la pieza" src="' + r.img + '">' : '';
+    }).catch(function () { caja.innerHTML = ''; });
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
@@ -136,34 +167,50 @@
     var conCambio = mes.piezas.some(function (x) { return x.cambios; });
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' +
-      (completa ? '<div class="guia">' + T('Toca "Ver pieza" para revisarla completa y aprobarla aquí, o vuelve al correo, como prefieras. Si pediste un cambio y lo pensaste mejor, puedes aprobarla así como está.',
-        'Presione "Ver pieza" para revisarla completa y aprobarla aquí, o vuelva al correo, como prefiera. Si pidió un cambio y lo pensó mejor, puede aprobarla así como está.') + '</div>' : '') +
+      (completa ? '<div class="guia">' + T('Toca una pieza para verla completa. También puedes aprobar desde el correo, como prefieras.', 'Presione una pieza para verla completa. También puede aprobar desde el correo, como prefiera.') + '</div>' : '') +
       mes.piezas.map(function (x, i) {
       var qn = x.quien && x.quien.n ? '<span class="q">' + esc(x.quien.n) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
         (mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ Aprobar</button>' : '<span class="e pe">Pendiente</span>'));
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) +
-        (completa ? '<button class="ver" data-ver="' + esc(x.id) + '">Ver pieza</button>' : '') + '</span>' + e + '</div>' + (completa ? panel(x) : '');
+      var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
+      /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
+      if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div></div></div>';
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + '</span>' + e + '</div>';
     }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
   }
-  /* abrir o cerrar la pieza completa; el diseño se pide solo la primera vez */
-  app.addEventListener('click', function (ev) {
-    var v = ev.target.closest('[data-ver]'); if (!v) return;
-    var idp = v.getAttribute('data-ver'), pn = document.getElementById('p-' + idp); if (!pn) return;
-    var abre = !pn.classList.contains('abierto');
-    pn.classList.toggle('abierto', abre); v.textContent = abre ? 'Ocultar pieza' : 'Ver pieza';
-    var im = pn.querySelector('[data-img]');
-    if (abre && im && !im.getAttribute('data-ok')) {
-      im.setAttribute('data-ok', '1');
-      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
-      fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
-        im.innerHTML = r && r.img ? '<img alt="" src="' + r.img + '">' : '';
-      }).catch(function () { im.innerHTML = ''; });
-    }
+  /* pieza completa en una hoja aparte; se cierra con ✕, tocando fuera, con Esc o con el botón Atrás del teléfono */
+  var velo = null;
+  function cerrarHoja(desdeAtras) {
+    if (!velo) return;
+    velo.remove(); velo = null; document.body.style.overflow = '';
+    if (!desdeAtras && history.state && history.state.hoja) history.back();
+  }
+  window.addEventListener('popstate', function () { cerrarHoja(true); });
+  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarHoja(); });
+  function abrirHoja(x) {
+    cerrarHoja(true);
+    var i = mes.piezas.indexOf(x), pie;
+    if (x.listo) pie = '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>';
+    else if (x.cambios) pie = '<div class="aviso">' + (x.quien && x.quien.n ? esc(x.quien.n) + T(' pidió', ' pidió') : T('Se pidió', 'Se pidió')) + ' un cambio. ' + T('Si ya no hace falta, apruébala así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div><div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar así como está</button></div>';
+    else pie = '<div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
+    velo = document.createElement('div'); velo.className = 'velo';
+    velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
+      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div></div></div>' +
+      '<div class="pie">' + pie + '</div></div>';
+    document.body.appendChild(velo); document.body.style.overflow = 'hidden';
+    history.pushState({ hoja: 1 }, '');
+    if (x.diseno) imagen(x.id, velo.querySelector('.pz'));
+  }
+  document.addEventListener('click', function (ev) {
+    if (velo && (ev.target === velo || ev.target.closest('[data-cerrar]'))) return cerrarHoja();
+    if (ev.target.closest('[data-ap],[data-todo]')) return;
+    var f = ev.target.closest('[data-ver]'); if (!f || !mes) return;
+    var x = pieza(f.getAttribute('data-ver')); if (x) abrirHoja(x);
   });
   /* aprobar otras piezas desde la lista, sin volver al correo (solo si la marca lo activa con "botones") */
-  app.addEventListener('click', function (ev) {
+  document.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-ap],[data-todo]'); if (!b || b.disabled) return;
     if (b.hasAttribute('data-todo') && !b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = T('Toca otra vez para confirmar', 'Presione otra vez para confirmar'); return; }
     var esTodo = b.hasAttribute('data-todo'), idp = b.getAttribute('data-ap');
@@ -171,6 +218,7 @@
     var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '');
     fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw 0;
+      cerrarHoja();
       if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance, null, r.prueba);
       else final(OK, '#1E8449', 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
     }).catch(function () { b.disabled = false; b.textContent = T('Intenta de nuevo', 'Intente de nuevo'); });
@@ -183,8 +231,10 @@
     cargarMes().then(function () {
       var x = pieza(idp);
       var av = mes ? { listas: mes.piezas.filter(function (y) { return y.listo; }).length, total: mes.piezas.length, mes: mes.avance && mes.avance.mes } : a;
-      app.innerHTML = '<div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + ficha(x) + avance(av) + lista(idp) +
-        '<div class="cerrar">' + T('Listo. Ya puedes cerrar esta pestaña.', 'Todo quedó guardado. Puede cerrar esta pestaña.') + '</div>';
+      var dos = mes && mes.botones && mes.piezas.some(function (y) { return y.copy; });
+      app.classList.toggle('dos', !!dos); app.parentNode.classList.toggle('ancho', !!dos);
+      app.innerHTML = '<div class="col1"><div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + ficha(x) + avance(av) +
+        '<div class="cerrar">' + T('Listo. Ya puedes cerrar esta pestaña.', 'Todo quedó guardado. Puede cerrar esta pestaña.') + '</div></div><div class="col2">' + lista(idp) + '</div>';
     });
   }
   function ficha2(r) { return r.copy && r.usarCopy ? '<div class="help" style="margin-top:12px">Texto actual:</div><div style="text-align:left;white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--fondo);border-radius:12px;padding:12px">' + esc(r.copy) + '</div>' : ''; }
@@ -204,17 +254,25 @@
       else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id, r.prueba);
     }).catch(red);
   } else if (accion === 'cambio') {
-    api({ op: 'pieza' }).then(function (r) {
+    Promise.all([api({ op: 'pieza' }), cargarMes()]).then(function (rr) {
+      var r = rr[0];
       if (!r.ok) return fallo(r);
       marca(r.marca);
-      app.innerHTML = '<h1>' + esc(r.tema) + '</h1>' + ficha2(r) + '<label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div>';
-      document.getElementById('c').focus();
+      var x = pieza(id), completa = !!(r.usarCopy && r.copy);
+      /* con texto disponible: la pieza (diseño y texto) junto al formulario; en el teléfono, una debajo de otra */
+      var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div>' +
+        '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div></div>' : '<h1>' + esc(r.tema) + '</h1>';
+      app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
+      app.innerHTML = pz + '<div><label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
+      if (completa && r.diseno) imagen(id, app.querySelector('.pz'));
+      if (!completa || window.innerWidth >= 820) document.getElementById('c').focus();
       document.getElementById('e').onclick = function () {
         var c = document.getElementById('c').value.trim(), b = this;
         if (!c) { document.getElementById('c').focus(); return; }
         b.disabled = true; b.textContent = 'Enviando…';
         api({ op: 'cambio', nota: c }).then(function (x) {
           if (!x.ok) throw 0;
+          app.classList.remove('cambio');
           if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id, x.prueba);
           else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), x.avance, id, x.prueba);
         }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = 'No se pudo enviar. Intenta de nuevo.'; });
