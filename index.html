@@ -46,6 +46,20 @@
   .fila .q { display: block; font-weight: 500; font-size: 11px; text-align: right; margin-top: 3px; color: var(--gr); }
   .fila button.mini { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; border-radius: 9px; background: #00998F; }
   .todo2 { background: #F5B83D; color: #06283A; }
+  .guia { background: var(--fondo); border-radius: 12px; padding: 10px 12px; font-size: 13px; line-height: 1.45; margin-bottom: 8px; }
+  .fila .ver { display: block; margin-top: 6px; color: var(--c); font-weight: 700; font-size: 13px; cursor: pointer; background: none; border: 0; padding: 0; width: auto; text-decoration: underline; }
+  .panel { display: none; padding: 4px 0 14px 36px; }
+  .panel.abierto { display: block; }
+  .panel img { width: 100%; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
+  .panel .cargando { font-size: 13px; color: var(--gr); padding: 18px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
+  .panel .chip { display: inline-block; font-size: 12px; font-weight: 600; color: var(--gr); border: 1px solid #D5DEE8; border-radius: 20px; padding: 2px 9px; margin: 10px 0 6px; }
+  .panel .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
+  .panel .copy { white-space: pre-wrap; font-size: 14px; line-height: 1.5; background: var(--fondo); border-radius: 12px; padding: 12px; }
+  .panel .acc { display: flex; gap: 8px; margin-top: 10px; }
+  .panel .acc button, .panel .acc a { flex: 1; margin: 0; text-align: center; text-decoration: none; border-radius: 10px; padding: 11px 8px; font-weight: 700; font-size: 14px; }
+  .panel .acc button { background: #00998F; color: #fff; }
+  .panel .acc .cam { background: #fff; color: #B7791F; border: 2px solid #E0A100; }
+  .nota { font-size: 12px; color: var(--gr); text-align: center; margin-top: 6px; }
   /* marcas "de usted" (WIT): letra y botones grandes, pensados para personas mayores */
   .grande .wrap { max-width: 560px; }
   .grande h1 { font-size: 27px; }
@@ -64,6 +78,9 @@
   .grande label { font-size: 20px; } .grande .help { font-size: 17px; }
   .grande textarea { font-size: 18px; min-height: 160px; }
   .grande button { font-size: 20px; padding: 18px; }
+  .grande .guia { font-size: 16px; } .grande .fila .ver { font-size: 16px; padding: 0; }
+  .grande .panel { padding-left: 0; } .grande .panel .copy { font-size: 17px; } .grande .panel .trata { font-size: 16px; } .grande .panel .chip { font-size: 14px; }
+  .grande .panel .acc button, .grande .panel .acc a { font-size: 18px; padding: 15px 8px; } .grande .nota { font-size: 15px; }
 </style>
 </head>
 <body>
@@ -103,16 +120,48 @@
     var i = mes.piezas.indexOf(x);
     return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.fecha ? ' · ' + esc(x.fecha) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
   }
+  function enlace(acc, idp) {
+    return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '');
+  }
+  function panel(x) {
+    var acc = (x.listo ? '' : '<button class="mini" data-ap="' + esc(x.id) + '">' + (x.cambios ? '✓ Aprobar así como está' : '✓ Aprobar') + '</button>') +
+      '<a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a>';
+    return '<div class="panel" id="p-' + esc(x.id) + '">' + (x.diseno ? '<div class="img" data-img="' + esc(x.id) + '"><div class="cargando">' + T('Cargando el diseño…', 'Cargando el diseño…') + '</div></div>' : '') +
+      (x.idioma ? '<span class="chip">' + (/ingl/i.test(x.idioma) ? 'En inglés' : 'En español') + '</span>' : '') +
+      (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div><div class="acc">' + acc + '</div></div>';
+  }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
     var pend = mes.piezas.filter(function (x) { return !x.listo && !x.cambios; }).length;
-    return '<div class="lista"><h3>Estado de todas las piezas</h3>' + mes.piezas.map(function (x, i) {
+    var conCambio = mes.piezas.some(function (x) { return x.cambios; });
+    var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
+    return '<div class="lista"><h3>Estado de todas las piezas</h3>' +
+      (completa ? '<div class="guia">' + T('Toca "Ver pieza" para revisarla completa y aprobarla aquí, o vuelve al correo, como prefieras. Si pediste un cambio y lo pensaste mejor, puedes aprobarla así como está.',
+        'Presione "Ver pieza" para revisarla completa y aprobarla aquí, o vuelva al correo, como prefiera. Si pidió un cambio y lo pensó mejor, puede aprobarla así como está.') + '</div>' : '') +
+      mes.piezas.map(function (x, i) {
       var qn = x.quien && x.quien.n ? '<span class="q">' + esc(x.quien.n) + '</span>' : '';
-      var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Con cambios' + qn + '</span>' :
+      var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
         (mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ Aprobar</button>' : '<span class="e pe">Pendiente</span>'));
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + '</span>' + e + '</div>';
-    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' : '') + '</div>';
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) +
+        (completa ? '<button class="ver" data-ver="' + esc(x.id) + '">Ver pieza</button>' : '') + '</span>' + e + '</div>' + (completa ? panel(x) : '');
+    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' +
+      (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
   }
+  /* abrir o cerrar la pieza completa; el diseño se pide solo la primera vez */
+  app.addEventListener('click', function (ev) {
+    var v = ev.target.closest('[data-ver]'); if (!v) return;
+    var idp = v.getAttribute('data-ver'), pn = document.getElementById('p-' + idp); if (!pn) return;
+    var abre = !pn.classList.contains('abierto');
+    pn.classList.toggle('abierto', abre); v.textContent = abre ? 'Ocultar pieza' : 'Ver pieza';
+    var im = pn.querySelector('[data-img]');
+    if (abre && im && !im.getAttribute('data-ok')) {
+      im.setAttribute('data-ok', '1');
+      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
+      fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+        im.innerHTML = r && r.img ? '<img alt="" src="' + r.img + '">' : '';
+      }).catch(function () { im.innerHTML = ''; });
+    }
+  });
   /* aprobar otras piezas desde la lista, sin volver al correo (solo si la marca lo activa con "botones") */
   app.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-ap],[data-todo]'); if (!b || b.disabled) return;
