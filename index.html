@@ -122,13 +122,15 @@
     var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '');
     fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) throw 0;
-      if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance);
-      else final(OK, '#1E8449', 'Aprobada', esc(r.tema), r.avance, idp);
+      if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance, null, r.prueba);
+      else final(OK, '#1E8449', 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
     }).catch(function () { b.disabled = false; b.textContent = T('Intenta de nuevo', 'Intente de nuevo'); });
   });
   function cargarMes() { return api({ op: 'mes' }).then(function (r) { if (r && r.ok) { mes = r; marca(r.marca); } }).catch(function () {}); }
   function pieza(idp) { return mes ? mes.piezas.filter(function (x) { return x.id === idp; })[0] : null; }
-  function final(icono, color, titulo, detalle, a, idp) {
+  var PRUEBA = '<div style="margin-top:12px;background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px;font-size:15px;font-weight:600">Prueba: no se guardó nada en la parrilla.</div>';
+  function final(icono, color, titulo, detalle, a, idp, prueba) {
+    if (prueba) detalle = (detalle || '') + PRUEBA;
     cargarMes().then(function () {
       var x = pieza(idp);
       var av = mes ? { listas: mes.piezas.filter(function (y) { return y.listo; }).length, total: mes.piezas.length, mes: mes.avance && mes.avance.mes } : a;
@@ -149,8 +151,8 @@
     api({ op: accion }).then(function (r) {
       if (!r.ok) return fallo(r);
       marca(r.marca);
-      if (accion === 'aprobartodo') final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance);
-      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id);
+      if (accion === 'aprobartodo') final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
+      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id, r.prueba);
     }).catch(red);
   } else if (accion === 'cambio') {
     api({ op: 'pieza' }).then(function (r) {
@@ -164,8 +166,8 @@
         b.disabled = true; b.textContent = 'Enviando…';
         api({ op: 'cambio', nota: c }).then(function (x) {
           if (!x.ok) throw 0;
-          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id);
-          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), x.avance, id);
+          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id, x.prueba);
+          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), x.avance, id, x.prueba);
         }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = 'No se pudo enviar. Intenta de nuevo.'; });
       };
     }).catch(red);
