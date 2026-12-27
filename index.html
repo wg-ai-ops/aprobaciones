@@ -75,6 +75,9 @@
   .hoja .ya { text-align: center; font-weight: 700; color: #1E8449; background: #E3F4EA; border-radius: 12px; padding: 13px; font-size: 15px; }
   .cambio { text-align: left; } .cambio .pz { margin-bottom: 4px; }
   .cambio h1 { text-align: left; }
+  .art { display: block; margin-top: 12px; text-align: center; font-weight: 700; font-size: 15px; color: var(--c); border: 2px solid var(--c); border-radius: 12px; padding: 12px; text-decoration: none; }
+  .conf { text-align: left; margin-top: 14px; } .conf li { margin: 7px 0; font-size: 15px; line-height: 1.35; } .conf ul { margin: 0; padding-left: 20px; }
+  .conf .copy { font-size: 14px; max-height: 190px; overflow: auto; } .si { background: #1E8449; font-size: 18px; } .grande .si { font-size: 21px; padding: 19px; }
   .nota { font-size: 12px; color: var(--gr); text-align: center; margin-top: 6px; }
   /* marcas "de usted" (WIT): letra y botones grandes, pensados para personas mayores */
   .grande .wrap { max-width: 560px; }
@@ -153,8 +156,10 @@
   function enlace(acc, idp) {
     return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '');
   }
-  function idioma(x) { return x && x.idioma ? '<span class="idi">' + (/ingl/i.test(x.idioma) ? 'En inglés' : 'En español') + '</span>' : ''; }
+  function idioma(x) { return x && x.idioma ? '<span class="idi">' + (/ingl/i.test(x.idioma) ? 'En inglés' : /portug/i.test(x.idioma) ? 'En portugués' : /ital/i.test(x.idioma) ? 'En italiano' : /franc/i.test(x.idioma) ? 'En francés' : 'En español') + '</span>' : ''; }
   function meta(x) { return '<span class="meta">' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + ' ' + idioma(x) + '</span>'; }
+  /* los artículos se leen completos en su documento; solo se aceptan enlaces de Google Docs o Drive */
+  function articulo(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.articulo || '') ? '<a class="art" target="_blank" rel="noopener" href="' + esc(x.articulo) + '">📄 Leer el artículo completo</a>' : ''; }
   function imagen(idp, caja) {
     var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
     fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
@@ -197,7 +202,7 @@
     else pie = '<div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
     velo = document.createElement('div'); velo.className = 'velo';
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
-      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div></div></div>' +
+      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
       '<div class="pie">' + pie + '</div></div>';
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
@@ -247,11 +252,29 @@
   if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
   var red = function () { error('No hubo conexión. Revisa tu internet e intenta de nuevo.'); };
   if (accion === 'aprobar' || accion === 'aprobartodo') {
-    api({ op: accion }).then(function (r) {
-      if (!r.ok) return fallo(r);
-      marca(r.marca);
-      if (accion === 'aprobartodo') final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
-      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id, r.prueba);
+    /* abrir el enlace no aprueba nada: primero se muestra qué se va a aprobar y se confirma con un botón.
+       Así no cuenta un clic por error ni un programa que revise los enlaces del correo. */
+    var todo = accion === 'aprobartodo';
+    api({ op: 'mes' }).then(function (m) {
+      if (!m.ok && m.error === 'token') return fallo(m);
+      if (m.ok) { mes = m; } marca(m.marca);
+      var x = pieza(id), pend = mes ? mes.piezas.filter(function (y) { return !y.listo && !y.cambios; }) : [];
+      if (!todo && x && x.listo) return final(OK, '#1E8449', 'Ya estaba aprobada', esc(x.tema), mes.avance, id, false);
+      if (todo && mes && !pend.length) return final(OK, '#1E8449', 'No había piezas pendientes', '', mes.avance, null, false);
+      var titulo = todo ? (pend.length ? T('Vas a aprobar ', 'Va a aprobar ') + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') : T('Vas a aprobar todas las piezas', 'Va a aprobar todas las piezas')) : T('Vas a aprobar esta pieza', 'Va a aprobar esta pieza');
+      var det = todo ? '<ul>' + pend.map(function (y) { return '<li><b>' + esc(y.tema) + '</b>' + (y.fecha ? ' · ' + esc(y.fecha) : '') + '</li>'; }).join('') + '</ul>'
+        : x ? '<b style="font-size:18px">' + esc(x.tema) + '</b>' + meta(x) + (x.copy ? '<div class="copy" style="margin-top:10px">' + esc(x.copy) + '</div>' : '') + articulo(x) : '';
+      app.innerHTML = '<h1>' + titulo + '</h1><div class="conf">' + det + '</div><button class="si" id="si">✓ Confirmar aprobación</button><div class="err" id="er"></div>' +
+        (todo ? '' : '<div class="cerrar"><a style="color:var(--c);font-weight:700" href="' + esc(enlace('cambio', id)) + '">' + T('Mejor quiero pedir un cambio', 'Prefiero pedir un cambio') + '</a></div>');
+      document.getElementById('si').onclick = function () {
+        var b = this; b.disabled = true; b.textContent = 'Guardando…';
+        api({ op: accion }).then(function (r) {
+          if (!r.ok) throw 0;
+          marca(r.marca);
+          if (todo) final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
+          else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id, r.prueba);
+        }).catch(function () { b.disabled = false; b.textContent = '✓ Confirmar aprobación'; document.getElementById('er').textContent = T('No se guardó. Intenta de nuevo.', 'No se guardó. Intente de nuevo.'); });
+      };
     }).catch(red);
   } else if (accion === 'cambio') {
     Promise.all([api({ op: 'pieza' }), cargarMes()]).then(function (rr) {
@@ -261,7 +284,7 @@
       var x = pieza(id), completa = !!(r.usarCopy && r.copy);
       /* con texto disponible: la pieza (diseño y texto) junto al formulario; en el teléfono, una debajo de otra */
       var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div>' +
-        '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div></div>' : '<h1>' + esc(r.tema) + '</h1>';
+        '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div>' + articulo(r) + '</div>' : '<h1>' + esc(r.tema) + '</h1>';
       app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
       app.innerHTML = pz + '<div><label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
       if (completa && r.diseno) imagen(id, app.querySelector('.pz'));
