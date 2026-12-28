@@ -108,6 +108,14 @@
   .grande .hoja .cab .t { font-size: 19px; } .grande .meta { font-size: 15px; } .grande .hoja .cerrarx { font-size: 17px; padding: 12px 16px; }
   .grande .copy { font-size: 17px; } .grande .trata { font-size: 16px; } .grande .hoja .pie .aviso { font-size: 15px; }
   .grande .hoja .acc button, .grande .hoja .acc a { font-size: 18px; padding: 16px 8px; } .grande .hoja .ya { font-size: 18px; } .grande .nota { font-size: 15px; }
+  .cita { margin-top: 8px; padding: 8px 12px; border-left: 3px solid #E0A100; background: #FFF9EB; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.45; text-align: left; color: #5B4300; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .aviso2 { margin: 12px 0 0; padding: 12px 14px; background: #FFF4D6; border-radius: 10px; font-size: 15px; line-height: 1.5; text-align: left; color: #5B4300; }
+  .cita b { display: inline !important; }
+  .cambio .aviso2 { margin: 0 0 4px; } #app.cambio .aviso2 + label, #app.cambio .cita + label { display: block; margin-top: 20px; }
+  .hoja .ya + .acc { margin-top: 10px; }
+  .hoja .pie .cita { margin: 0 0 10px; max-height: 96px; overflow: auto; }
+  .vivo { font-size: 13px; color: var(--gris, #5B6472); margin: -4px 0 10px; display: flex; align-items: center; gap: 7px; } .vivo i { width: 8px; height: 8px; border-radius: 50%; background: #1E8449; flex: none; }
+  .grande .cita { font-size: 16px; } .grande .aviso2 { font-size: 16px; } .grande .vivo { font-size: 15px; }
   /* computadora: aprovechar el ancho; en el teléfono todo queda en una columna */
   @media (min-width: 820px) {
     .wrap.ancho, .grande .wrap.ancho { max-width: 1080px; }
@@ -230,21 +238,25 @@
         .catch(function () { if (!listo) pone(foto(r.img), ''); });
     }).catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>' + verOriginal(x); });
   }
+  /* cambios abiertos de una pieza: [{ n: nombre, c: comentario, mio }]. Las marcas con la versión anterior del script no lo mandan */
+  function nombres(l) { var n = l.map(function (y) { return y.n; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || 'El equipo'); }
+  function citas(l, propio) { return l.map(function (y) { return '<div class="cita"><b>' + (y.mio && propio ? T('Tú', 'Usted') : esc(y.n)) + ':</b> ' + esc(y.c) + '</div>'; }).join(''); }
+  function detenida(l) { return '<b>' + esc(nombres(l)) + (l.length > 1 ? ' pidieron' : ' pidió') + ' un cambio.</b> ' + T('La publicación se detiene hasta que quede ajustada, y después te llega la versión corregida.', 'La publicación se detiene hasta que quede ajustada, y después le llega la versión corregida.'); }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
     var pend = mes.piezas.filter(function (x) { return !x.listo && !x.cambios; }).length;
     var conCambio = mes.piezas.some(function (x) { return x.cambios; });
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
-    return '<div class="lista"><h3>Estado de todas las piezas</h3>' +
+    return '<div class="lista"><h3>Estado de todas las piezas</h3>' + (mes.varios ? '<div class="vivo"><i></i>' + T('Se actualiza sola con lo que respondan los demás.', 'Se actualiza sola con lo que respondan los demás.') + '</div>' : '') +
       (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y aprobar las demás. También puedes hacerlo desde el correo, como prefieras.', 'Aquí mismo puede ver y aprobar las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
       mes.piezas.map(function (x, i) {
-      var qn = x.quien && x.quien.n ? '<span class="q">' + esc(x.quien.n) + '</span>' : '';
+      var qq = x.cambios && x.pide && x.pide.length ? nombres(x.pide) : x.quien && x.quien.n, qn = qq ? '<span class="q">' + esc(qq) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
         (mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ Aprobar</button>' : '<span class="e pe">Pendiente</span>'));
       var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
-        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div></div></div>';
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</div></div>';
       return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + '</span>' + e + '</div>';
     }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
@@ -258,17 +270,25 @@
   }
   window.addEventListener('popstate', function () { cerrarHoja(true); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarHoja(); });
+  function pie(x, confirma) {
+    var cam = function (t) { return '<a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ ' + t + '</a>'; }, ap = function (t) { return '<button data-ap="' + esc(x.id) + '">✓ ' + t + '</button>'; };
+    if (x.listo) return '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>' + (mes.botones ? '<div class="acc">' + cam('Pedir un cambio') + '</div>' : '');
+    if (x.cambios && x.pide && x.pide.length) {
+      var otros = x.pide.filter(function (y) { return !y.mio; });
+      if (otros.length) return '<div class="aviso">' + detenida(otros) + '</div>' + citas(x.pide, true) + '<div class="acc">' + cam('Agregar mi comentario') + '</div>';
+      return '<div class="aviso"><b>' + T('Pediste un cambio.', 'Usted pidió un cambio.') + '</b> ' + T('Si ya no hace falta, puedes aprobarla así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div>' + citas(x.pide, true) + '<div class="acc">' + ap('Aprobar así como está') + cam('Agregar algo más') + '</div>';
+    }
+    if (x.cambios) return '<div class="aviso">' + (x.quien && x.quien.n ? esc(x.quien.n) + ' pidió' : 'Se pidió') + ' un cambio. ' + T('Si ya no hace falta, apruébala así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div><div class="acc">' + ap('Aprobar así como está') + '</div>';
+    if (confirma) return '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc">' + ap('Confirmar') + cam('Pedir un cambio') + '</div>';
+    return '<div class="acc">' + ap('Aprobar') + cam('Pedir un cambio') + '</div>';
+  }
   function abrirHoja(x, confirma) {
     cerrarHoja(true);
-    var i = mes.piezas.indexOf(x), pie;
-    if (x.listo) pie = '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>';
-    else if (x.cambios) pie = '<div class="aviso">' + (x.quien && x.quien.n ? esc(x.quien.n) + T(' pidió', ' pidió') : T('Se pidió', 'Se pidió')) + ' un cambio. ' + T('Si ya no hace falta, apruébala así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div><div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar así como está</button></div>';
-    else if (confirma) pie = '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc"><button data-ap="' + esc(x.id) + '">✓ Confirmar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
-    else pie = '<div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
+    var i = mes.piezas.indexOf(x);
     velo = document.createElement('div'); velo.className = 'velo';
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
       '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
-      '<div class="pie">' + pie + '</div></div>';
+      '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien]) };
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
     if (x.diseno) imagen(x.id, velo.querySelector('.pz'), x);
@@ -287,12 +307,15 @@
     b.disabled = true; b.textContent = '…';
     var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '');
     fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r.error === 'cambio') { cerrarHoja(); return hayCambio(r, idp); }
       if (!r.ok) throw 0;
       cerrarHoja();
       if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance, null, r.prueba);
-      else final(OK, '#1E8449', 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
+      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
     }).catch(function () { b.disabled = false; b.textContent = T('Intenta de nuevo', 'Intente de nuevo'); });
   });
+  /* alguien más pidió un cambio mientras esta persona veía la pieza */
+  function hayCambio(r, idp) { final(LAPIZ, '#E0A100', 'Hay un cambio pedido', esc(r.tema) + '<div class="aviso2">' + detenida(r.pide || []) + '</div>' + citas(r.pide || []), r.avance, idp, r.prueba); }
   function cargarMes() { return api({ op: 'mes' }).then(function (r) { if (r && r.ok) { mes = r; marca(r.marca); } }).catch(function () {}); }
   function pieza(idp) { return mes ? mes.piezas.filter(function (x) { return x.id === idp; })[0] : null; }
   var PRUEBA = '<div style="margin-top:12px;background:#FEF3C7;color:#92400E;border-radius:10px;padding:10px;font-size:15px;font-weight:600">Prueba: no se guardó nada en la parrilla.</div>';
@@ -304,9 +327,29 @@
       var dos = mes && mes.botones && mes.piezas.some(function (y) { return y.copy; });
       app.classList.toggle('dos', !!dos); app.parentNode.classList.toggle('ancho', !!dos);
       app.innerHTML = '<div class="col1"><div class="ico" style="background:' + color + '">' + icono + '</div><h1>' + titulo + '</h1>' + (detalle ? '<div class="tema">' + detalle + '</div>' : '') + ficha(x) + avance(av) +
-        '<div class="cerrar">' + T('Listo. Ya puedes cerrar esta pestaña.', 'Todo quedó guardado. Puede cerrar esta pestaña.') + '</div></div><div class="col2">' + lista(idp) + '</div>';
+        '<div class="cerrar">' + (/^Hay un cambio/.test(titulo) ? T('Ya puedes cerrar esta pestaña.', 'Puede cerrar esta pestaña.') : T('Listo. Ya puedes cerrar esta pestaña.', 'Todo quedó guardado. Puede cerrar esta pestaña.')) + '</div></div><div class="col2">' + lista(idp) + '</div>';
     });
   }
+  /* cada 40 segundos, y al volver a la pestaña, trae lo que respondieron los demás. No toca la pantalla si hay algo a medias */
+  var ultima = Date.now(), vueltas = 0;
+  function alDia() {
+    if (!mes || !mes.varios || document.hidden || vueltas > 60 || Date.now() - ultima < 8000 || !app.querySelector('.lista')) return;
+    if (document.querySelector('[data-ap]:disabled,[data-todo]:disabled')) return;
+    var todo2 = app.querySelector('.lista .todo2'); if (todo2 && todo2.getAttribute('data-ok')) return;
+    ultima = Date.now(); vueltas++;
+    api({ op: 'mes' }).then(function (r) {
+      if (!r || !r.ok || document.querySelector('[data-ap]:disabled,[data-todo]:disabled')) return;
+      var est = function (m) { return JSON.stringify(m.piezas.map(function (y) { return [y.id, y.listo, y.cambios, y.pide, y.quien]; })); };
+      if (est(r) === est(mes)) return;
+      mes = r;
+      var l = app.querySelector('.lista'), a = app.querySelector('.prog'), yo = l.querySelector('.fila.yo'), sinTodo = !l.querySelector('.todo2');
+      l.outerHTML = lista(yo ? yo.getAttribute('data-ver') : id); if (a) a.outerHTML = avance(mes.avance);
+      var t2 = app.querySelector('.lista .todo2'); if (sinTodo && t2) t2.remove();
+      if (velo && velo.abierta) { var x = pieza(velo.abierta.id), e = x && JSON.stringify([x.listo, x.cambios, x.pide, x.quien]); if (x && e !== velo.abierta.e) { velo.abierta.e = e; velo.querySelector('.pie').innerHTML = pie(x, velo.abierta.confirma); } }
+    }).catch(function () {});
+  }
+  setInterval(alDia, 40000);
+  document.addEventListener('visibilitychange', alDia); window.addEventListener('focus', alDia);
   function ficha2(r) { return r.copy && r.usarCopy ? '<div class="help" style="margin-top:12px">Texto actual:</div><div style="text-align:left;white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--fondo);border-radius:12px;padding:12px">' + esc(r.copy) + '</div>' : ''; }
   function error(msg) { app.innerHTML = '<div class="ico" style="background:#B42318">' + ALERTA + '</div><h1>No se pudo completar</h1><div class="tema">' + esc(msg) + '</div>'; }
   function fallo(r) {
@@ -349,6 +392,7 @@
       document.getElementById('si').onclick = function () {
         var b = this; b.disabled = true; b.textContent = 'Guardando…';
         api({ op: accion }).then(function (r) {
+          if (r.error === 'cambio') return hayCambio(r, id);
           if (!r.ok) throw 0;
           marca(r.marca);
           if (todo) final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
@@ -375,7 +419,10 @@
       var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div>' +
         '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div>' + articulo(r) + '</div>' : '<h1>' + esc(r.tema) + '</h1>';
       app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
-      app.innerHTML = pz + '<div><label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
+      var otros = x && x.cambios && x.pide ? x.pide.filter(function (y) { return !y.mio; }) : [];
+      var previo = otros.length ? '<div class="aviso2"><b>' + esc(nombres(otros)) + ' ya ' + (otros.length > 1 ? 'pidieron' : 'pidió') + ' un cambio.</b> ' + T('Puedes agregar tu comentario y el equipo atiende todo junto.', 'Puede agregar su comentario y el equipo atiende todo junto.') + '</div>' + citas(otros)
+        : x && x.listo ? '<div class="aviso2"><b>Ya está aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '.</b> ' + T('Si pides un cambio, se detiene hasta que quede ajustada.', 'Si pide un cambio, se detiene hasta que quede ajustada.') + '</div>' : '';
+      app.innerHTML = pz + '<div>' + previo + '<label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
       if (completa && r.diseno) imagen(id, app.querySelector('.pz'), r);
       if (!completa || window.innerWidth >= 820) document.getElementById('c').focus();
       document.getElementById('e').onclick = function () {
@@ -383,6 +430,7 @@
         if (!c) { document.getElementById('c').focus(); return; }
         b.disabled = true; b.textContent = 'Enviando…';
         api({ op: 'cambio', nota: c }).then(function (x) {
+          if (x.error === 'publicada') { b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = T('Esta publicación ya salió en LinkedIn. Responde el correo y el equipo lo revisa.', 'Esta publicación ya salió en LinkedIn. Responda el correo y el equipo lo revisa.'); return; }
           if (!x.ok) throw 0;
           app.classList.remove('cambio');
           if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id, x.prueba);
