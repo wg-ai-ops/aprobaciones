@@ -61,8 +61,13 @@
   .idi { display: inline-block; font-weight: 700; color: var(--c); background: var(--fondo); border-radius: 20px; padding: 1px 9px; margin-left: 4px; white-space: nowrap; }
   .hoja .cerrarx { width: auto; margin: 0; padding: 10px 14px; background: var(--fondo); color: var(--tx); font-size: 15px; border-radius: 10px; flex: 0 0 auto; }
   .hoja .cuerpo { padding: 16px; display: grid; gap: 14px; flex: 1; }
-  .pz img { width: 100%; max-height: 60vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
-  .hoja .pz img { max-height: 44vh; }
+  .pz img, .pz video { width: 100%; max-height: 60vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
+  .hoja .pz img, .hoja .pz video { max-height: 56vh; }
+  .carr { position: relative; } .cinta { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; border-radius: 12px; border: 1px solid #E6ECF3; background: #F4F7FB; scrollbar-width: none; } .cinta::-webkit-scrollbar { display: none; }
+  .cinta canvas { flex: 0 0 100%; width: 100%; height: auto; max-height: 60vh; object-fit: contain; scroll-snap-align: center; } .hoja .cinta canvas { max-height: 56vh; }
+  .carr .ant, .carr .sig { position: absolute; top: calc(50% - 32px); width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #1E2A3B; font-size: 24px; line-height: 36px; box-shadow: 0 1px 6px rgba(0,0,0,.25); } .carr .ant { left: 8px; } .carr .sig { right: 8px; }
+  @media (max-width: 819px) { .carr .ant, .carr .sig { display: none; } }
+  .cta { text-align: center; font-size: 13px; color: var(--gr); padding-top: 7px; }
   .orig { display: block; text-align: center; font-size: 14px; font-weight: 700; color: var(--c); text-decoration: none; padding: 9px 0 2px; } .grande .orig { font-size: 16px; }
   .cargando .spin { width: 30px; height: 30px; border-width: 4px; margin: 0 auto 10px; }
   .cargando { font-size: 13px; color: var(--gr); padding: 40px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
@@ -112,7 +117,7 @@
     .velo { align-items: center; padding: 28px; }
     .hoja { max-width: 960px; border-radius: 18px; max-height: 90vh; }
     .hoja .cuerpo { grid-template-columns: 1.05fr 1fr; align-items: start; gap: 24px; padding: 20px; }
-    .hoja .pz img { max-height: calc(90vh - 230px); }
+    .hoja .pz img, .hoja .pz video, .hoja .cinta canvas { max-height: calc(90vh - 250px); }
     .cambio.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: left; align-items: start; }
     .cambio.dos label { margin-top: 0; }
   }
@@ -164,28 +169,65 @@
   /* los artículos se leen completos en su documento; solo se aceptan enlaces de Google Docs o Drive */
   function articulo(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.articulo || '') ? '<a class="art" target="_blank" rel="noopener" href="' + esc(x.articulo) + '">📄 Leer el artículo completo</a>' : ''; }
   var IMG = {};
-  /* primero llega una versión rápida; si la animación pesa mucho, se muestra fija y enseguida se cambia por la animada */
+  /* primero llega una vista rápida y enseguida el original de Drive en alta calidad (video, PDF o imagen) */
   function traerImg(idp, completa) {
     var k = idp + (completa ? '+' : '');
     if (!IMG[k]) {
       var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (completa ? '&completa=1' : '') + (q ? '&q=' + encodeURIComponent(q) : '');
       IMG[k] = fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.img) throw 0; return r; });
       IMG[k].catch(function () { delete IMG[k]; });
-      if (!completa) IMG[k].then(function (r) { if (r.mas) traerImg(idp, true).catch(function () {}); }).catch(function () {});
     }
     return IMG[k];
   }
+  function bytes(src) { var b = atob(src.slice(src.indexOf(',') + 1)), n = b.length, u = new Uint8Array(n); while (n--) u[n] = b.charCodeAt(n); return u; }
+  var PDF = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', pdfjs = null;
+  function cargarPdf() {
+    if (!pdfjs) pdfjs = new Promise(function (ok, no) {
+      if (window.pdfjsLib) return ok(window.pdfjsLib);
+      var e = document.createElement('script'); e.src = PDF + 'pdf.min.js'; e.onerror = no;
+      e.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      document.head.appendChild(e);
+    });
+    return pdfjs;
+  }
+  /* devuelve el diseño original listo para mostrarse: video que corre solo, carrusel que se desliza o imagen */
+  function original2(src) {
+    var tipo = (src.match(/^data:([^;,]+)/) || [])[1] || '';
+    if (/^video\//.test(tipo)) return new Promise(function (ok, no) {
+      var v = document.createElement('video'); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.controls = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.preload = 'auto';
+      v.onloadeddata = function () { ok(v); var j = v.play(); if (j && j.catch) j.catch(function () {}); }; v.onerror = no;
+      v.src = URL.createObjectURL(new Blob([bytes(src)], { type: tipo })); v.load();
+    });
+    if (tipo === 'application/pdf') return cargarPdf().then(function (lib) { return lib.getDocument({ data: bytes(src) }).promise; }).then(function (doc) {
+      var caja = document.createElement('div'), cinta = document.createElement('div'), n = doc.numPages, todas = [];
+      caja.className = 'carr'; cinta.className = 'cinta'; caja.appendChild(cinta);
+      function lamina(i) { return doc.getPage(i).then(function (pg) {
+        var c = document.createElement('canvas'), e = 1080 / pg.getViewport({ scale: 1 }).width, vp = pg.getViewport({ scale: e });
+        c.width = vp.width; c.height = vp.height; cinta.appendChild(c); return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }); }
+      var p = Promise.resolve(); for (var i = 1; i <= n; i++) (function (k) { p = p.then(function () { return lamina(k); }); todas.push(p); })(i);
+      if (n > 1) {
+        caja.insertAdjacentHTML('beforeend', '<button class="ant" type="button" aria-label="Lámina anterior">‹</button><button class="sig" type="button" aria-label="Lámina siguiente">›</button><div class="cta">1 de ' + n + ' · ' + T('Desliza para ver las láminas', 'Deslice para ver las láminas') + '</div>');
+        var act = 0, mover = function (d) { act = Math.max(0, Math.min(n - 1, act + d)); cinta.scrollTo({ left: act * cinta.clientWidth, behavior: 'smooth' }); };
+        caja.querySelector('.ant').onclick = function () { mover(-1); }; caja.querySelector('.sig').onclick = function () { mover(1); };
+        cinta.addEventListener('scroll', function () { act = Math.round(cinta.scrollLeft / (cinta.clientWidth || 1)); caja.querySelector('.cta').textContent = (act + 1) + ' de ' + n + ' · ' + T('Desliza para ver las láminas', 'Deslice para ver las láminas'); });
+      }
+      return todas[0].then(function () { return caja; });
+    });
+    return new Promise(function (ok, no) { var im = new Image(); im.alt = 'Diseño de la pieza'; im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
+  }
   /* solo se aceptan enlaces de Google Drive o Docs */
   function original(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.original || '') ? x.original : ''; }
-  function verOriginal(x) { var u = original(x); return u ? '<a class="orig" target="_blank" rel="noopener" href="' + esc(u) + '">Ver en mejor calidad ›</a>' : ''; }
+  function verOriginal(x) { var u = original(x); return u ? '<a class="orig" target="_blank" rel="noopener" href="' + esc(u) + '">Abrir en Drive ›</a>' : ''; }
   function imagen(idp, caja, x) {
-    var u = original(x);
-    function pinta(src, nota) {
-      caja.innerHTML = (u ? '<a target="_blank" rel="noopener" href="' + esc(u) + '">' : '') + '<img alt="Diseño de la pieza" src="' + src + '">' + (u ? '</a>' : '') + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x);
-    }
+    var listo = false;
+    function pone(el, nota) { caja.innerHTML = '<div class="med"></div>' + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x); caja.firstChild.appendChild(el); }
+    function foto(src) { var im = new Image(); im.alt = 'Diseño de la pieza'; im.src = src; return im; }
     traerImg(idp).then(function (r) {
-      pinta(r.img, r.mas ? 'Cargando la animación…' : '');
-      if (r.mas) traerImg(idp, true).then(function (c) { pinta(c.img, ''); }).catch(function () { pinta(r.img, ''); });
+      if (!listo) pone(foto(r.img), r.hd ? 'Cargando en alta calidad…' : '');
+      if (!r.hd) return;
+      return traerImg(idp, true).then(function (c) { return original2(c.img); }).then(function (el) { listo = true; pone(el, ''); })
+        .catch(function () { if (!listo) pone(foto(r.img), ''); });
     }).catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>' + verOriginal(x); });
   }
   function lista(yo) {
@@ -274,7 +316,7 @@
   }
   if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
   var red = function () { error('No hubo conexión. Revisa tu internet e intenta de nuevo.'); };
-  if (id && /^(ver|aprobar|cambio)$/.test(accion)) traerImg(id).catch(function () {});
+  if (id && /^(ver|aprobar|cambio)$/.test(accion)) { traerImg(id).catch(function () {}); traerImg(id, true).catch(function () {}); }
   /* la lista del mes al fondo; "extra" va debajo del avance */
   function fondoMes(extra) {
     var nm = (mes.avance && mes.avance.mes) || '';
