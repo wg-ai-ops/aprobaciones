@@ -63,6 +63,7 @@
   .hoja .cuerpo { padding: 16px; display: grid; gap: 14px; flex: 1; }
   .pz img { width: 100%; max-height: 60vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
   .hoja .pz img { max-height: 44vh; }
+  .orig { display: block; text-align: center; font-size: 14px; font-weight: 700; color: var(--c); text-decoration: none; padding: 9px 0 2px; } .grande .orig { font-size: 16px; }
   .cargando .spin { width: 30px; height: 30px; border-width: 4px; margin: 0 auto 10px; }
   .cargando { font-size: 13px; color: var(--gr); padding: 40px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
   .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
@@ -163,17 +164,29 @@
   /* los artículos se leen completos en su documento; solo se aceptan enlaces de Google Docs o Drive */
   function articulo(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.articulo || '') ? '<a class="art" target="_blank" rel="noopener" href="' + esc(x.articulo) + '">📄 Leer el artículo completo</a>' : ''; }
   var IMG = {};
-  function traerImg(idp) {
-    if (!IMG[idp]) {
-      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
-      IMG[idp] = fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.img) throw 0; return r.img; });
-      IMG[idp].catch(function () { delete IMG[idp]; });
+  /* primero llega una versión rápida; si la animación pesa mucho, se muestra fija y enseguida se cambia por la animada */
+  function traerImg(idp, completa) {
+    var k = idp + (completa ? '+' : '');
+    if (!IMG[k]) {
+      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (completa ? '&completa=1' : '') + (q ? '&q=' + encodeURIComponent(q) : '');
+      IMG[k] = fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.img) throw 0; return r; });
+      IMG[k].catch(function () { delete IMG[k]; });
+      if (!completa) IMG[k].then(function (r) { if (r.mas) traerImg(idp, true).catch(function () {}); }).catch(function () {});
     }
-    return IMG[idp];
+    return IMG[k];
   }
-  function imagen(idp, caja) {
-    traerImg(idp).then(function (src) { caja.innerHTML = '<img alt="Diseño de la pieza" src="' + src + '">'; })
-      .catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>'; });
+  /* solo se aceptan enlaces de Google Drive o Docs */
+  function original(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.original || '') ? x.original : ''; }
+  function verOriginal(x) { var u = original(x); return u ? '<a class="orig" target="_blank" rel="noopener" href="' + esc(u) + '">Ver en mejor calidad ›</a>' : ''; }
+  function imagen(idp, caja, x) {
+    var u = original(x);
+    function pinta(src, nota) {
+      caja.innerHTML = (u ? '<a target="_blank" rel="noopener" href="' + esc(u) + '">' : '') + '<img alt="Diseño de la pieza" src="' + src + '">' + (u ? '</a>' : '') + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x);
+    }
+    traerImg(idp).then(function (r) {
+      pinta(r.img, r.mas ? 'Cargando la animación…' : '');
+      if (r.mas) traerImg(idp, true).then(function (c) { pinta(c.img, ''); }).catch(function () { pinta(r.img, ''); });
+    }).catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>' + verOriginal(x); });
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
@@ -181,7 +194,7 @@
     var conCambio = mes.piezas.some(function (x) { return x.cambios; });
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' +
-      (completa ? '<div class="guia">' + T('Toca una pieza para verla completa. También puedes aprobar desde el correo, como prefieras.', 'Presione una pieza para verla completa. También puede aprobar desde el correo, como prefiera.') + '</div>' : '') +
+      (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y aprobar las demás. También puedes hacerlo desde el correo, como prefieras.', 'Aquí mismo puede ver y aprobar las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
       mes.piezas.map(function (x, i) {
       var qn = x.quien && x.quien.n ? '<span class="q">' + esc(x.quien.n) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
@@ -216,7 +229,7 @@
       '<div class="pie">' + pie + '</div></div>';
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
-    if (x.diseno) imagen(x.id, velo.querySelector('.pz'));
+    if (x.diseno) imagen(x.id, velo.querySelector('.pz'), x);
   }
   document.addEventListener('click', function (ev) {
     if (velo && (ev.target === velo || ev.target.closest('[data-cerrar]'))) return cerrarHoja();
@@ -321,7 +334,7 @@
         '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div>' + articulo(r) + '</div>' : '<h1>' + esc(r.tema) + '</h1>';
       app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
       app.innerHTML = pz + '<div><label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
-      if (completa && r.diseno) imagen(id, app.querySelector('.pz'));
+      if (completa && r.diseno) imagen(id, app.querySelector('.pz'), r);
       if (!completa || window.innerWidth >= 820) document.getElementById('c').focus();
       document.getElementById('e').onclick = function () {
         var c = document.getElementById('c').value.trim(), b = this;
