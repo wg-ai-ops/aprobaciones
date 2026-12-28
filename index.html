@@ -277,6 +277,16 @@
         }).catch(function () { b.disabled = false; b.textContent = '✓ Confirmar aprobación'; document.getElementById('er').textContent = T('No se guardó. Intenta de nuevo.', 'No se guardó. Intente de nuevo.'); });
       };
     }).catch(red);
+  } else if (accion === 'ver') {
+    /* desde "El mes de un vistazo" del correo: abre la publicación completa y, al cerrarla, queda la lista del mes. No aprueba nada. */
+    api({ op: 'mes' }).then(function (m) {
+      if (!m.ok) return fallo(m);
+      mes = m; marca(m.marca);
+      var x = pieza(id), nm = (m.avance && m.avance.mes) || '';
+      app.classList.add('dos'); app.parentNode.classList.add('ancho');
+      app.innerHTML = '<div class="col1"><h1>Contenido' + (nm ? ' de ' + esc(nm) : '') + '</h1>' + avance(m.avance) + '</div><div class="col2">' + lista(id) + '</div>';
+      if (x) abrirHoja(x);
+    }).catch(red);
   } else if (accion === 'cambio') {
     Promise.all([api({ op: 'pieza' }), cargarMes()]).then(function (rr) {
       var r = rr[0];
