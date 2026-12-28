@@ -63,6 +63,7 @@
   .hoja .cuerpo { padding: 16px; display: grid; gap: 14px; flex: 1; }
   .pz img { width: 100%; max-height: 60vh; object-fit: contain; background: #F4F7FB; border-radius: 12px; border: 1px solid #E6ECF3; display: block; }
   .hoja .pz img { max-height: 44vh; }
+  .cargando .spin { width: 30px; height: 30px; border-width: 4px; margin: 0 auto 10px; }
   .cargando { font-size: 13px; color: var(--gr); padding: 40px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
   .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
   .copy { white-space: pre-wrap; font-size: 14px; line-height: 1.55; background: var(--fondo); border-radius: 12px; padding: 12px 14px; text-align: left; }
@@ -161,11 +162,18 @@
   function meta(x) { return '<span class="meta">' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + ' ' + idioma(x) + '</span>'; }
   /* los artículos se leen completos en su documento; solo se aceptan enlaces de Google Docs o Drive */
   function articulo(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.articulo || '') ? '<a class="art" target="_blank" rel="noopener" href="' + esc(x.articulo) + '">📄 Leer el artículo completo</a>' : ''; }
+  var IMG = {};
+  function traerImg(idp) {
+    if (!IMG[idp]) {
+      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
+      IMG[idp] = fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.img) throw 0; return r.img; });
+      IMG[idp].catch(function () { delete IMG[idp]; });
+    }
+    return IMG[idp];
+  }
   function imagen(idp, caja) {
-    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (q ? '&q=' + encodeURIComponent(q) : '');
-    fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
-      caja.innerHTML = r && r.img ? '<img alt="Diseño de la pieza" src="' + r.img + '">' : '';
-    }).catch(function () { caja.innerHTML = ''; });
+    traerImg(idp).then(function (src) { caja.innerHTML = '<img alt="Diseño de la pieza" src="' + src + '">'; })
+      .catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>'; });
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
@@ -195,15 +203,16 @@
   }
   window.addEventListener('popstate', function () { cerrarHoja(true); });
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarHoja(); });
-  function abrirHoja(x) {
+  function abrirHoja(x, confirma) {
     cerrarHoja(true);
     var i = mes.piezas.indexOf(x), pie;
     if (x.listo) pie = '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>';
     else if (x.cambios) pie = '<div class="aviso">' + (x.quien && x.quien.n ? esc(x.quien.n) + T(' pidió', ' pidió') : T('Se pidió', 'Se pidió')) + ' un cambio. ' + T('Si ya no hace falta, apruébala así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div><div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar así como está</button></div>';
+    else if (confirma) pie = '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc"><button data-ap="' + esc(x.id) + '">✓ Confirmar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
     else pie = '<div class="acc"><button data-ap="' + esc(x.id) + '">✓ Aprobar</button><a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ Pedir un cambio</a></div>';
     velo = document.createElement('div'); velo.className = 'velo';
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
-      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
+      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
       '<div class="pie">' + pie + '</div></div>';
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
@@ -252,6 +261,13 @@
   }
   if (!/^[-\w]{20,}$/.test(s) || !t) return error('El enlace está incompleto. Usa el botón del correo.');
   var red = function () { error('No hubo conexión. Revisa tu internet e intenta de nuevo.'); };
+  if (id && /^(ver|aprobar|cambio)$/.test(accion)) traerImg(id).catch(function () {});
+  /* la lista del mes al fondo; "extra" va debajo del avance */
+  function fondoMes(extra) {
+    var nm = (mes.avance && mes.avance.mes) || '';
+    app.classList.add('dos'); app.parentNode.classList.add('ancho');
+    app.innerHTML = '<div class="col1"><h1>Contenido' + (nm ? ' de ' + esc(nm) : '') + '</h1>' + avance(mes.avance) + (extra || '') + '</div><div class="col2">' + lista(id) + '</div>';
+  }
   if (accion === 'aprobar' || accion === 'aprobartodo') {
     /* abrir el enlace no aprueba nada: primero se muestra qué se va a aprobar y se confirma con un botón.
        Así no cuenta un clic por error ni un programa que revise los enlaces del correo. */
@@ -262,6 +278,14 @@
       var x = pieza(id), pend = mes ? mes.piezas.filter(function (y) { return !y.listo && !y.cambios; }) : [];
       if (!todo && x && x.listo) return final(OK, '#1E8449', 'Ya estaba aprobada', esc(x.tema), mes.avance, id, false);
       if (todo && mes && !pend.length) return final(OK, '#1E8449', 'No había piezas pendientes', '', mes.avance, null, false);
+      /* con pieza completa: se ve igual que en la lista (diseño, idioma y texto) y ahí mismo se confirma */
+      var completa = mes && mes.botones && mes.piezas.some(function (y) { return y.copy; });
+      if (completa && !todo && x) { fondoMes(''); return abrirHoja(x, true); }
+      if (completa && todo) {
+        fondoMes('<div class="conf" style="text-align:center"><b style="font-size:18px">' + T('Vas a aprobar ', 'Va a aprobar ') + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') + '</b><div class="nota">' + T('Puedes ver cada una completa en la lista antes de confirmar.', 'Puede ver cada una completa en la lista antes de confirmar.') + '</div></div><button class="si" data-todo="1" data-ok="1">✓ Confirmar aprobación</button>');
+        var b2 = app.querySelector('.lista .todo2'); if (b2) b2.remove();
+        return;
+      }
       var titulo = todo ? (pend.length ? T('Vas a aprobar ', 'Va a aprobar ') + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') : T('Vas a aprobar todas las piezas', 'Va a aprobar todas las piezas')) : T('Vas a aprobar esta pieza', 'Va a aprobar esta pieza');
       var det = todo ? '<ul>' + pend.map(function (y) { return '<li><b>' + esc(y.tema) + '</b>' + (y.fecha ? ' · ' + esc(y.fecha) : '') + '</li>'; }).join('') + '</ul>'
         : x ? '<b style="font-size:18px">' + esc(x.tema) + '</b>' + meta(x) + (x.copy ? '<div class="copy" style="margin-top:10px">' + esc(x.copy) + '</div>' : '') + articulo(x) : '';
@@ -282,9 +306,8 @@
     api({ op: 'mes' }).then(function (m) {
       if (!m.ok) return fallo(m);
       mes = m; marca(m.marca);
-      var x = pieza(id), nm = (m.avance && m.avance.mes) || '';
-      app.classList.add('dos'); app.parentNode.classList.add('ancho');
-      app.innerHTML = '<div class="col1"><h1>Contenido' + (nm ? ' de ' + esc(nm) : '') + '</h1>' + avance(m.avance) + '</div><div class="col2">' + lista(id) + '</div>';
+      var x = pieza(id);
+      fondoMes('');
       if (x) abrirHoja(x);
     }).catch(red);
   } else if (accion === 'cambio') {
@@ -294,7 +317,7 @@
       marca(r.marca);
       var x = pieza(id), completa = !!(r.usarCopy && r.copy);
       /* con texto disponible: la pieza (diseño y texto) junto al formulario; en el teléfono, una debajo de otra */
-      var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando">Cargando el diseño…</div>' : '') + '</div>' +
+      var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div>' +
         '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div>' + articulo(r) + '</div>' : '<h1>' + esc(r.tema) + '</h1>';
       app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
       app.innerHTML = pz + '<div><label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
