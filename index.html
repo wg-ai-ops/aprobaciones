@@ -43,6 +43,7 @@
   .fila .e { flex: 0 0 auto; font-weight: 700; font-size: 12px; border-radius: 20px; padding: 3px 9px; white-space: nowrap; }
   .e.ok { background: #E3F4EA; color: #1E8449; } .e.pe { background: #FFF1CC; color: #9A6A00; } .e.ca { background: #FEF3C7; color: #B45309; }
   .fila.yo { background: #F2FAF5; border-radius: 10px; padding: 10px 8px; border-top-color: transparent; }
+  .vb { margin-top: 8px; font-size: 13px; font-weight: 600; color: #1E6B3F; } .hoja .pie .vb, .grande .fila .vb { font-size: 15px; } .hoja .pie .vb { margin: 0 0 10px; }
   .fila .q { display: block; font-weight: 500; font-size: 11px; text-align: right; margin-top: 3px; color: var(--gr); }
   .fila button.mini { width: auto; margin: 0; padding: 7px 12px; font-size: 13px; border-radius: 9px; background: var(--b); }
   .todo2 { background: #F5B83D; color: #06283A; }
@@ -257,24 +258,33 @@
   function nombres(l) { var n = l.map(function (y) { return y.n; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || 'El equipo'); }
   function citas(l, propio) { return l.map(function (y) { return '<div class="cita"><b>' + (y.mio && propio ? T('Tú', 'Usted') : esc(y.n)) + ':</b> ' + esc(y.c) + '</div>'; }).join(''); }
   function detenida(l) { return '<b>' + esc(nombres(l)) + (l.length > 1 ? ' pidieron' : ' pidió') + ' un cambio.</b> ' + T('La publicación se detiene hasta que quede ajustada, y después te llega la versión corregida.', 'La publicación se detiene hasta que quede ajustada, y después le llega la versión corregida.'); }
+  /* visto bueno: quien no da la aprobación final responde con los mismos botones y todos ven su respuesta (mes.soloVB y x.vb; las marcas que no lo usan no lo mandan) */
+  function vistos(x) { return x.vb && x.vb.length && !x.cambios ? '<div class="vb">✓ ' + (x.vb.length === 1 && x.vb[0].mio ? T('Diste tu visto bueno', 'Usted dio su visto bueno') : 'Visto bueno de ' + esc(nombres(x.vb))) + '</div>' : ''; }
+  function miVB(x) { return !!(mes && mes.soloVB && x.vb && x.vb.some(function (y) { return y.mio; })); }
+  function porResponder() { return mes ? mes.piezas.filter(function (y) { return !y.listo && !y.cambios && !miVB(y); }) : []; }
+  function hecho(r, idp) {
+    if (r.vb) return final(OK, '#1E8449', idp ? 'Visto bueno registrado' : r.n === 1 ? 'Visto bueno en 1 pieza' : 'Visto bueno en ' + r.n + ' piezas', (idp ? esc(r.tema) + '<br>' : '') + T('Gracias. Todos lo pueden ver en la lista.', 'Gracias. Todos lo pueden ver en la lista.'), r.avance, idp, r.prueba);
+    if (idp) return final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
+    return final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
+  }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
-    var pend = mes.piezas.filter(function (x) { return !x.listo && !x.cambios; }).length;
+    var pend = porResponder().length;
     var conCambio = mes.piezas.some(function (x) { return x.cambios; });
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + (mes.varios ? '<div class="vivo"><i></i>' + T('Se actualiza sola con lo que respondan los demás.', 'Se actualiza sola con lo que respondan los demás.') + '</div>' : '') +
       (mes.personas ? '<div class="soy">' + T('Respondes como ', 'Responde como ') + '<b>' + esc(YO) + '</b> · <button data-soy="">Cambiar</button></div>' : '') +
-      (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y aprobar las demás. También puedes hacerlo desde el correo, como prefieras.', 'Aquí mismo puede ver y aprobar las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
+      (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y ', 'Aquí mismo puede ver y ') + (mes.soloVB ? 'responder' : 'aprobar') + T(' las demás. También puedes hacerlo desde el correo, como prefieras.', ' las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
       mes.piezas.map(function (x, i) {
       var qq = x.cambios && x.pide && x.pide.length ? nombres(x.pide) : x.quien && x.quien.n, qn = qq ? '<span class="q">' + esc(qq) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
-        (mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ Aprobar</button>' : '<span class="e pe">Pendiente</span>'));
+        (mes.botones && miVB(x) ? '' : mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ ' + (mes.soloVB ? 'Visto bueno' : 'Aprobar') + '</button>' : '<span class="e pe">Pendiente</span>'));
       var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
-        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</div></div>';
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
-    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' +
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</div></div>';
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
+    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ ' + (mes.soloVB ? 'Dar visto bueno a las ' + pend : 'Aprobar las ' + pend + ' pendientes') + '</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
   }
   /* pieza completa en una hoja aparte; se cierra con ✕, tocando fuera, con Esc o con el botón Atrás del teléfono */
@@ -288,15 +298,17 @@
   document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') cerrarHoja(); });
   function pie(x, confirma) {
     var cam = function (t) { return '<a class="cam" href="' + esc(enlace('cambio', x.id)) + '">✎ ' + t + '</a>'; }, ap = function (t) { return '<button data-ap="' + esc(x.id) + '">✓ ' + t + '</button>'; };
-    if (x.listo) return '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>' + (mes.botones ? '<div class="acc">' + cam('Pedir un cambio') + '</div>' : '');
+    if (x.listo) return '<div class="ya">✓ Aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '</div>' + vistos(x) + (mes.botones ? '<div class="acc">' + cam('Pedir un cambio') + '</div>' : '');
     if (x.cambios && x.pide && x.pide.length) {
       var otros = x.pide.filter(function (y) { return !y.mio; });
       if (otros.length) return '<div class="aviso">' + detenida(otros) + '</div>' + citas(x.pide, true) + '<div class="acc">' + cam('Agregar mi comentario') + '</div>';
-      return '<div class="aviso"><b>' + T('Pediste un cambio.', 'Usted pidió un cambio.') + '</b> ' + T('Si ya no hace falta, puedes aprobarla así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div>' + citas(x.pide, true) + '<div class="acc">' + ap('Aprobar así como está') + cam('Agregar algo más') + '</div>';
+      return '<div class="aviso"><b>' + T('Pediste un cambio.', 'Usted pidió un cambio.') + '</b> ' + T('Si ya no hace falta, puedes aprobarla así como está.', mes.soloVB ? 'Si ya no hace falta, puede retirarlo y dejarla así como está.' : 'Si ya no hace falta, puede aprobarla así como está.') + '</div>' + citas(x.pide, true) + '<div class="acc">' + ap(mes.soloVB ? 'Dejarla así como está' : 'Aprobar así como está') + cam('Agregar algo más') + '</div>';
     }
     if (x.cambios) return '<div class="aviso">' + (x.quien && x.quien.n ? esc(x.quien.n) + ' pidió' : 'Se pidió') + ' un cambio. ' + T('Si ya no hace falta, apruébala así como está.', 'Si ya no hace falta, puede aprobarla así como está.') + '</div><div class="acc">' + ap('Aprobar así como está') + '</div>';
-    if (confirma) return '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc">' + ap('Confirmar') + cam('Pedir un cambio') + '</div>';
-    return '<div class="acc">' + ap('Aprobar') + cam('Pedir un cambio') + '</div>';
+    if (miVB(x)) return vistos(x) + '<div class="acc">' + cam('Pedir un cambio') + '</div>';
+    if (mes.soloVB) return vistos(x) + (confirma ? '<div class="aviso">' + T('Revísala y confirma si estás de acuerdo.', 'Revísela y confirme si está de acuerdo.') + '</div>' : '') + '<div class="acc">' + ap(confirma ? 'Confirmar' : 'Dar visto bueno') + cam('Pedir un cambio') + '</div>';
+    if (confirma) return vistos(x) + '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc">' + ap('Confirmar') + cam('Pedir un cambio') + '</div>';
+    return vistos(x) + '<div class="acc">' + ap('Aprobar') + cam('Pedir un cambio') + '</div>';
   }
   function abrirHoja(x, confirma) {
     cerrarHoja(true);
@@ -304,7 +316,7 @@
     velo = document.createElement('div'); velo.className = 'velo';
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
       '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
-      '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien]) };
+      '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
     if (x.diseno) imagen(x.id, velo.querySelector('.pz'), x);
@@ -326,8 +338,7 @@
       if (r.error === 'cambio') { cerrarHoja(); return hayCambio(r, idp); }
       if (!r.ok) throw 0;
       cerrarHoja();
-      if (esTodo) final(OK, '#1E8449', r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas', '', r.avance, null, r.prueba);
-      else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
+      hecho(r, esTodo ? null : idp);
     }).catch(function () { b.disabled = false; b.textContent = T('Intenta de nuevo', 'Intente de nuevo'); });
   });
   /* alguien más pidió un cambio mientras esta persona veía la pieza */
@@ -355,13 +366,13 @@
     ultima = Date.now(); vueltas++;
     api({ op: 'mes' }).then(function (r) {
       if (!r || !r.ok || document.querySelector('[data-ap]:disabled,[data-todo]:disabled')) return;
-      var est = function (m) { return JSON.stringify(m.piezas.map(function (y) { return [y.id, y.listo, y.cambios, y.pide, y.quien]; })); };
+      var est = function (m) { return JSON.stringify(m.piezas.map(function (y) { return [y.id, y.listo, y.cambios, y.pide, y.quien, y.vb]; })); };
       if (est(r) === est(mes)) return;
       mes = r;
       var l = app.querySelector('.lista'), a = app.querySelector('.prog'), yo = l.querySelector('.fila.yo'), sinTodo = !l.querySelector('.todo2');
       l.outerHTML = lista(yo ? yo.getAttribute('data-ver') : id); if (a) a.outerHTML = avance(mes.avance);
       var t2 = app.querySelector('.lista .todo2'); if (sinTodo && t2) t2.remove();
-      if (velo && velo.abierta) { var x = pieza(velo.abierta.id), e = x && JSON.stringify([x.listo, x.cambios, x.pide, x.quien]); if (x && e !== velo.abierta.e) { velo.abierta.e = e; velo.querySelector('.pie').innerHTML = pie(x, velo.abierta.confirma); } }
+      if (velo && velo.abierta) { var x = pieza(velo.abierta.id), e = x && JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]); if (x && e !== velo.abierta.e) { velo.abierta.e = e; velo.querySelector('.pie').innerHTML = pie(x, velo.abierta.confirma); } }
     }).catch(function () {});
   }
   setInterval(alDia, 40000);
@@ -389,14 +400,14 @@
     api({ op: 'mes' }).then(function (m) {
       if (!m.ok && m.error === 'token') return fallo(m);
       if (m.ok) { mes = m; } marca(m.marca);
-      var x = pieza(id), pend = mes ? mes.piezas.filter(function (y) { return !y.listo && !y.cambios; }) : [];
+      var x = pieza(id), pend = porResponder();
       if (!todo && x && x.listo) return final(OK, '#1E8449', 'Ya estaba aprobada', esc(x.tema), mes.avance, id, false);
-      if (todo && mes && !pend.length) return final(OK, '#1E8449', 'No había piezas pendientes', '', mes.avance, null, false);
+      if (todo && mes && !pend.length) return final(OK, '#1E8449', mes.soloVB ? T('Ya respondiste todas', 'Ya respondió todas') : 'No había piezas pendientes', '', mes.avance, null, false);
       /* con pieza completa: se ve igual que en la lista (diseño, idioma y texto) y ahí mismo se confirma */
       var completa = mes && mes.botones && mes.piezas.some(function (y) { return y.copy; });
       if (completa && !todo && x) { fondoMes(''); return abrirHoja(x, true); }
       if (completa && todo) {
-        fondoMes('<div class="conf" style="text-align:center"><b style="font-size:18px">' + T('Vas a aprobar ', 'Va a aprobar ') + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') + '</b><div class="nota">' + T('Puedes ver cada una completa en la lista antes de confirmar.', 'Puede ver cada una completa en la lista antes de confirmar.') + '</div></div><button class="si" data-todo="1" data-ok="1">✓ Confirmar aprobación</button>');
+        fondoMes('<div class="conf" style="text-align:center"><b style="font-size:18px">' + (mes.soloVB ? T('Vas a dar tu visto bueno a ', 'Va a dar su visto bueno a ') : T('Vas a aprobar ', 'Va a aprobar ')) + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') + '</b><div class="nota">' + T('Puedes ver cada una completa en la lista antes de confirmar.', 'Puede ver cada una completa en la lista antes de confirmar.') + '</div></div><button class="si" data-todo="1" data-ok="1">✓ ' + (mes.soloVB ? 'Confirmar' : 'Confirmar aprobación') + '</button>');
         var b2 = app.querySelector('.lista .todo2'); if (b2) b2.remove();
         return;
       }
@@ -413,8 +424,7 @@
           if (r.error === 'cambio') return hayCambio(r, id);
           if (!r.ok) throw 0;
           marca(r.marca);
-          if (todo) final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
-          else final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, id, r.prueba);
+          hecho(r, todo ? null : id);
         }).catch(function () { b.disabled = false; b.textContent = '✓ Confirmar aprobación'; document.getElementById('er').textContent = T('No se guardó. Intenta de nuevo.', 'No se guardó. Intente de nuevo.'); });
       };
     }).catch(red);
