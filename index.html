@@ -114,6 +114,9 @@
   .cambio .aviso2 { margin: 0 0 4px; } #app.cambio .aviso2 + label, #app.cambio .cita + label { display: block; margin-top: 20px; }
   .hoja .ya + .acc { margin-top: 10px; }
   .hoja .pie .cita { margin: 0 0 10px; max-height: 96px; overflow: auto; }
+  .soy { font-size: 13px; color: #5B6472; margin: -4px 0 10px; } .soy button { background: none; border: 0; width: auto; margin: 0; padding: 4px; color: var(--c); font: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; }
+  .velo.quien { align-items: center; padding: 20px; z-index: 60; } .quien .hoja { max-width: 420px; border-radius: 18px; padding: 24px 20px; text-align: center; height: auto; }
+  .quien h2 { margin: 0 0 8px; font-size: 24px; } .quien .hoja button { display: block; width: 100%; margin: 12px 0 0; padding: 16px; border-radius: 12px; background: #fff; color: var(--c); border: 2px solid var(--c); font: 700 18px Poppins, Arial, sans-serif; cursor: pointer; }
   .vivo { font-size: 13px; color: var(--gris, #5B6472); margin: -4px 0 10px; display: flex; align-items: center; gap: 7px; } .vivo i { width: 8px; height: 8px; border-radius: 50%; background: #1E8449; flex: none; }
   .grande .cita { font-size: 16px; } .grande .aviso2 { font-size: 16px; } .grande .vivo { font-size: 15px; }
   /* computadora: aprovechar el ancho; en el teléfono todo queda en una columna */
@@ -140,15 +143,27 @@
   var s = p.get('s') || '', accion = p.get('accion') || '', id = p.get('id') || '', t = p.get('t') || '', q = p.get('q') || '';
   var usted = false;
   function T(tu, ud) { return usted ? ud : tu; }
+  /* si el correo es uno solo para varios, el script manda "personas" y aquí se pregunta quién responde (una vez por dispositivo) */
+  var LLAVE = 'yo_' + s, YO = p.get('yo') || ''; if (!YO) try { YO = localStorage.getItem(LLAVE) || ''; } catch (e) {}
+  function soy(n) { try { if (n) localStorage.setItem(LLAVE, n); else localStorage.removeItem(LLAVE); } catch (e) {} var u = new URLSearchParams(location.search); if (n) u.set('yo', n); else u.delete('yo'); location.replace(location.pathname + '?' + u.toString()); }
+  function preguntar(l) {
+    var v = document.createElement('div'); v.className = 'velo quien';
+    v.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><h2>' + T('¿Quién eres?', '¿Quién es usted?') + '</h2><div class="help">' + T('Así todos ven quién aprobó y quién pidió un cambio. Se pregunta una sola vez en este dispositivo.', 'Así todos ven quién aprobó y quién pidió un cambio. Se pregunta una sola vez en este dispositivo.') + '</div>' + l.map(function (n) { return '<button data-soy="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div>';
+    document.body.appendChild(v); document.body.style.overflow = 'hidden';
+  }
+  document.addEventListener('click', function (ev) { var b = ev.target.closest && ev.target.closest('[data-soy]'); if (b) { ev.stopPropagation(); ev.preventDefault(); soy(b.getAttribute('data-soy')); } }, true);
   var app = document.getElementById('app');
   var OK = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21l7 7 15-16"/></svg>';
   var LAPIZ = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 6l8 8-18 18H8v-8z"/><path d="M22 10l8 8"/></svg>';
   var ALERTA = '<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M20 10v13"/><path d="M20 30v.5"/></svg>';
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function api(params) {
-    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id) + (q ? '&q=' + encodeURIComponent(q) : '');
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(id) + (q ? '&q=' + encodeURIComponent(q) : '') + (YO ? '&yo=' + encodeURIComponent(YO) : '');
     Object.keys(params).forEach(function (k) { u += '&' + k + '=' + encodeURIComponent(params[k]); });
-    return fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); });
+    return fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
+      if (r && r.ok && r.personas && r.personas.length && r.personas.indexOf(YO) < 0) { marca(r.marca); if (!document.querySelector('.quien')) preguntar(r.personas); return new Promise(function () {}); }
+      return r;
+    });
   }
   function marca(m) {
     if (!m) return;
@@ -170,7 +185,7 @@
     return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.fecha ? ' · ' + esc(x.fecha) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
   }
   function enlace(acc, idp) {
-    return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '');
+    return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '') + (YO ? '&yo=' + encodeURIComponent(YO) : '');
   }
   function idioma(x) { return x && x.idioma ? '<span class="idi">' + (/ingl/i.test(x.idioma) ? 'En inglés' : /portug/i.test(x.idioma) ? 'En portugués' : /ital/i.test(x.idioma) ? 'En italiano' : /franc/i.test(x.idioma) ? 'En francés' : 'En español') + '</span>' : ''; }
   function meta(x) { return '<span class="meta">' + esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · ')) + ' ' + idioma(x) + '</span>'; }
@@ -248,6 +263,7 @@
     var conCambio = mes.piezas.some(function (x) { return x.cambios; });
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + (mes.varios ? '<div class="vivo"><i></i>' + T('Se actualiza sola con lo que respondan los demás.', 'Se actualiza sola con lo que respondan los demás.') + '</div>' : '') +
+      (mes.personas ? '<div class="soy">' + T('Respondes como ', 'Responde como ') + '<b>' + esc(YO) + '</b> · <button data-soy="">Cambiar</button></div>' : '') +
       (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y aprobar las demás. También puedes hacerlo desde el correo, como prefieras.', 'Aquí mismo puede ver y aprobar las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
       mes.piezas.map(function (x, i) {
       var qq = x.cambios && x.pide && x.pide.length ? nombres(x.pide) : x.quien && x.quien.n, qn = qq ? '<span class="q">' + esc(qq) + '</span>' : '';
@@ -257,7 +273,7 @@
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
         '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</div></div>';
-      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + '</span>' + e + '</div>';
+      return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
     }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ Aprobar las ' + pend + ' pendientes</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
   }
@@ -305,7 +321,7 @@
     if (b.hasAttribute('data-todo') && !b.getAttribute('data-ok')) { b.setAttribute('data-ok', '1'); b.textContent = T('Toca otra vez para confirmar', 'Presione otra vez para confirmar'); return; }
     var esTodo = b.hasAttribute('data-todo'), idp = b.getAttribute('data-ap');
     b.disabled = true; b.textContent = '…';
-    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '');
+    var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&t=' + encodeURIComponent(t) + '&op=' + (esTodo ? 'aprobartodo' : 'aprobar') + '&id=' + encodeURIComponent(idp || '') + (q ? '&q=' + encodeURIComponent(q) : '') + (YO ? '&yo=' + encodeURIComponent(YO) : '');
     fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) {
       if (r.error === 'cambio') { cerrarHoja(); return hayCambio(r, idp); }
       if (!r.ok) throw 0;
@@ -384,9 +400,11 @@
         var b2 = app.querySelector('.lista .todo2'); if (b2) b2.remove();
         return;
       }
+      var ajenos = !todo && x && x.cambios && x.pide ? x.pide.filter(function (y) { return !y.mio; }) : [];
+      if (ajenos.length) return hayCambio({ tema: x.tema, pide: ajenos, avance: mes.avance }, id);
       var titulo = todo ? (pend.length ? T('Vas a aprobar ', 'Va a aprobar ') + (pend.length === 1 ? '1 pieza' : pend.length + ' piezas') : T('Vas a aprobar todas las piezas', 'Va a aprobar todas las piezas')) : T('Vas a aprobar esta pieza', 'Va a aprobar esta pieza');
       var det = todo ? '<ul>' + pend.map(function (y) { return '<li><b>' + esc(y.tema) + '</b>' + (y.fecha ? ' · ' + esc(y.fecha) : '') + '</li>'; }).join('') + '</ul>'
-        : x ? '<b style="font-size:18px">' + esc(x.tema) + '</b>' + meta(x) + (x.copy ? '<div class="copy" style="margin-top:10px">' + esc(x.copy) + '</div>' : '') + articulo(x) : '';
+        : x ? (x.cambios && x.pide && x.pide.length ? '<div class="aviso2" style="margin:0 0 14px"><b>' + T('Pediste un cambio.', 'Usted pidió un cambio.') + '</b> ' + T('Si confirmas, se quita y queda aprobada así como está.', 'Si confirma, se quita y queda aprobada así como está.') + '</div>' + citas(x.pide, true) + '<br>' : '') + '<b style="font-size:18px">' + esc(x.tema) + '</b>' + meta(x) + (x.copy ? '<div class="copy" style="margin-top:10px">' + esc(x.copy) + '</div>' : '') + articulo(x) : '';
       app.innerHTML = '<h1>' + titulo + '</h1><div class="conf">' + det + '</div><button class="si" id="si">✓ Confirmar aprobación</button><div class="err" id="er"></div>' +
         (todo ? '' : '<div class="cerrar"><a style="color:var(--c);font-weight:700" href="' + esc(enlace('cambio', id)) + '">' + T('Mejor quiero pedir un cambio', 'Prefiero pedir un cambio') + '</a></div>');
       document.getElementById('si').onclick = function () {
