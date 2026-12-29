@@ -76,7 +76,6 @@
   .cinta canvas { flex: 0 0 100%; width: 100%; height: auto; max-height: 60vh; object-fit: contain; scroll-snap-align: center; } .hoja .cinta canvas { max-height: 56vh; }
   .carr .ant, .carr .sig { position: absolute; top: calc(50% - 32px); width: 40px; height: 40px; margin: 0; padding: 0; border-radius: 50%; background: rgba(255,255,255,.92); color: #1E2A3B; font-size: 24px; line-height: 36px; box-shadow: 0 1px 6px rgba(0,0,0,.25); } .carr .ant { left: 8px; } .carr .sig { right: 8px; }
   .cta { text-align: center; font-size: 13px; color: var(--gr); padding-top: 7px; }
-  .orig { display: block; text-align: center; font-size: 14px; font-weight: 700; color: var(--c); text-decoration: none; padding: 9px 0 2px; } .grande .orig { font-size: 16px; }
   .cargando .spin { width: 30px; height: 30px; border-width: 4px; margin: 0 auto 10px; }
   .cargando { font-size: 13px; color: var(--gr); padding: 40px 0; text-align: center; background: var(--fondo); border-radius: 12px; }
   .trata { font-size: 13px; color: var(--gr); margin-bottom: 6px; }
@@ -141,8 +140,6 @@
     #app.dos { display: grid; grid-template-columns: 360px 1fr; gap: 40px; align-items: start; padding: 34px; }
     #app.dos .col1 { position: sticky; top: 20px; }
     #app.dos .lista { margin-top: 0; }
-    .cambio.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: left; align-items: start; }
-    .cambio.dos label { margin-top: 0; }
   }
 
   /* orden y aire: todo centrado y con la misma separación en teléfono, tableta y computadora */
@@ -158,7 +155,7 @@
   .hoja .vermas { display: block; width: auto; margin: 4px auto 14px; padding: 8px 18px; background: none; border: 0; color: var(--b); font: 700 15px Poppins, Arial, sans-serif; text-decoration: underline; }
   .hoja .post .pz img, .hoja .post .pz video, .hoja .post .cinta { border-radius: 0; border-left: 0; border-right: 0; } .hoja .post .cargando { border-radius: 0; }
   .cual { display: flex; gap: 0; margin: 2px 16px 14px; border: 2px solid var(--b); border-radius: 12px; overflow: hidden; } .hoja .cual button { flex: 1; width: auto; margin: 0; padding: 10px 6px; border-radius: 0; background: #fff; color: var(--b); font: 700 14px Poppins, Arial, sans-serif; } .hoja .cual button.si2 { background: var(--b); color: #fff; }
-  .hoja .cta { padding-top: 12px; } .hoja .post .orig { display: block; text-align: center; font-size: 13px; font-weight: 600; color: var(--gr); padding: 12px 0 14px; margin: 0; }
+  .hoja .cta { padding-top: 12px; }
   .hoja .pie { padding: 12px 14px 14px; } .hoja .acc { gap: 12px; }
   .chip { display: inline-block; font-size: 12px; font-weight: 700; color: #8A5A00; background: #FFF3D6; border-radius: 12px; padding: 3px 10px; margin-top: 6px; }
   /* las flechas van debajo del diseño, para no taparlo */
@@ -169,9 +166,10 @@
   .hoja .enc button { width: auto; margin: 0; padding: 10px 13px; border-radius: 10px; font: 700 14px Poppins, Arial, sans-serif; color: var(--c); background: #fff; border: 1.5px solid var(--c); white-space: nowrap; } .hoja .enc button:disabled { opacity: .3; }
   .hoja .enc .cerrarx { grid-column: 4; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 0; background: #EDF2F8; color: #1E2A3B; font-size: 16px; } .enc .cerrarx span { display: none; }
   .enc .pos { text-align: center; font-weight: 700; font-size: 14px; color: var(--gr); } .enc .pos i { display: none; font-style: normal; } .enc .t { grid-column: 1 / -1; text-align: center; font-weight: 700; font-size: 18px; line-height: 1.3; color: #1E2A3B; }
-  .pub .cuerpo { flex: 1; min-height: 0; grid-auto-rows: max-content; overflow: auto; -webkit-overflow-scrolling: touch; } .pub .pie { flex: none; position: static; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .pidiendo .enc { border-bottom: 1px solid #DFE6EE; } .pub .cuerpo { flex: 1; min-height: 0; grid-auto-rows: max-content; overflow: auto; -webkit-overflow-scrolling: touch; } .pub .pie { flex: none; position: static; padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
   .hoja .acc { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); max-width: 620px; margin-left: auto; margin-right: auto; } .hoja .acc button, .hoja .acc a { display: flex; align-items: center; justify-content: center; border: 2px solid var(--b); } .hoja .acc .cam { border-color: #E0A100; }
   .ficha { display: flex; align-items: stretch; background: #fff; border: 1px solid #E1E8F0; border-radius: 14px; overflow: hidden; text-align: center; } .ficha div { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 10px 5px 11px; font-size: 15px; font-weight: 600; line-height: 1.3; color: #1E2A3B; } .ficha div + div { border-left: 1px solid #E1E8F0; } .ficha small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .6px; color: var(--gr); margin-bottom: 3px; }
+  #app > .ficha, #app .ficha { margin: 14px 0; }
   .lado { display: grid; gap: 16px; align-content: start; min-width: 0; } .hoja .post { min-width: 0; } .hoja .pds { min-width: 0; } .hoja .post .cargando { min-height: 260px; display: flex; flex-direction: column; justify-content: center; padding: 0; }
   .hoja .pz img, .hoja .pz video, .hoja .cinta canvas { max-height: none; }
   /* enlaces y etiquetas en azul, como en LinkedIn y en el correo */
@@ -179,12 +177,16 @@
   .hoja .ptx { width: fit-content; max-width: min(100%, 580px); margin: 0 auto; } .tar .dicho, .tar ul { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
   .tar .rot { text-align: center; } .tar .trata2 { text-align: center; }
   .hoja .enc .sig2:not(:disabled) { background: var(--c); color: #fff; } .enc .pos { color: var(--c); }
+  .enc .pos.solo { grid-column: 1 / 4; font-size: 15px; color: #8A5A00; background: #FFF3D6; border-radius: 10px; padding: 9px 12px; }
+  .pedir .aviso2 { margin: 0 0 12px; } .pedir .cita { margin: 0 0 12px; } .hoja .pedir .ayuda, .pedir .ayuda { display: block; margin: 0 0 10px; font-size: 14px; font-weight: 500; line-height: 1.5; color: var(--gr); text-align: center; }
+  .pedir textarea { display: block; min-height: 130px; margin: 0; font-size: 16px; } .hoja .pedir button, .pedir button { display: block; width: 100%; margin: 12px 0 0; padding: 14px; border: 0; border-radius: 12px; background: var(--b); color: #fff; font: 700 17px Poppins, Arial, sans-serif; } .pedir .err { text-align: center; margin-top: 8px; } .pedir .err:empty { display: none; }
   /* en cuál publicación va, de un vistazo */
   .pasos { flex: none; display: flex; gap: 5px; padding: 0 12px 10px; background: #fff; border-bottom: 1px solid #DFE6EE; } .pasos i { flex: 1; height: 6px; border-radius: 3px; background: #DCE4EC; } .pasos i.ya2 { background: var(--b); }
   @media (max-width: 699px) { .hoja .cta .des { display: none; } }
   @media (min-width: 700px) {
     .enc { grid-template-columns: minmax(96px, 1fr) auto 110px auto minmax(96px, 1fr); gap: 8px 14px; padding: 12px 20px 10px; } .enc .ant2 { grid-column: 2; } .enc .pos { grid-column: 3; font-size: 15px; } .enc .sig2 { grid-column: 4; } .enc .t { font-size: 20px; } .pasos { padding: 0 max(20px, calc((100% - 680px) / 2)) 11px; }
     .hoja .enc .ant2, .hoja .enc .sig2 { font-size: 16px; padding: 11px 10px; width: 132px; } .hoja .enc .cerrarx { grid-column: 5; justify-self: end; width: auto; height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px; } .enc .cerrarx span { display: inline; }
+    .enc .pos.solo { grid-column: 2 / 5; justify-self: center; padding: 9px 26px; }
     .pub .cuerpo { padding: 18px 20px 22px; } .hoja .post .quien2 { padding: 18px 24px 6px; } .hoja .post .copy { padding: 10px 24px 20px; font-size: 16px; }
     .pub .pie { padding: 11px 20px calc(11px + env(safe-area-inset-bottom, 0px)); } .hoja .acc button, .hoja .acc a, .grande .hoja .acc button, .grande .hoja .acc a { padding: 10px 8px; font-size: 17px; }
   }
@@ -197,6 +199,7 @@
   @media (min-width: 1100px) {
     /* los botones para cambiar de publicación quedan junto al título, no en las orillas */
     .enc { grid-template-columns: minmax(96px, 1fr) auto minmax(0, 620px) auto minmax(96px, 1fr); gap: 2px 14px; padding: 10px max(20px, calc((100% - 1240px) / 2)) 8px; } .enc .ant2, .enc .sig2, .hoja .enc .cerrarx { grid-row: 1 / span 2; } .enc .pos { grid-row: 1; font-size: 14px; } .enc .pos i { display: inline; } .enc .t { grid-column: 3; grid-row: 2; font-size: 18px; } .pasos { padding: 0 max(20px, calc((100% - 760px) / 2)) 9px; }
+    .enc .pos.solo { grid-column: 3; grid-row: 1; padding: 3px 18px; } .pidiendo .enc { padding-bottom: 12px; border-bottom: 1px solid #DFE6EE; } .pidiendo .cuerpo { grid-template-columns: 330px minmax(0, 1fr); } .pub.pidiendo { --alto: max(320px, calc(100vh - 200px)); } .pedir textarea { min-height: max(150px, calc(100vh - 520px)); }
     .hoja .post .quien2 { padding: 16px 20px 6px; } .hoja .post .copy { padding: 10px 20px 18px; font-size: 15px; }
     .pub { --alto: max(320px, calc(100vh - 272px)); } .pub .hoja { background: var(--fondo); } .pub .pie { background: #fff; }
     .pub .cuerpo { grid-template-columns: 290px minmax(0, 1fr); gap: 18px; padding: 14px max(20px, calc((100% - 1240px) / 2)) 14px; background: none; align-items: start; } .pub .cuerpo.una { grid-template-columns: 220px minmax(0, 1fr); }
@@ -206,12 +209,12 @@
     .hoja .post .pds { padding-top: 12px; } .hoja .pz img, .hoja .pz video { background: none; border: 0; max-height: var(--alto); } .hoja .cinta canvas { max-height: var(--alto); } .hoja .post .cinta { border: 0; background: none; } .hoja .post .cargando { min-height: var(--alto); background: none; }
     /* hay espacio a los lados: las flechas van junto al diseño, sin taparlo */
     .hoja .carr { grid-template-columns: 58px minmax(0, 1fr) 58px; } .hoja .cinta { grid-column: 2; grid-row: 1; } .hoja .carr .ant, .hoja .carr .sig { grid-row: 1; margin: 0 auto; } .hoja .carr .cta { grid-column: 1 / -1; grid-row: 2; padding: 8px 0 10px; } .hoja .cta .des { display: none; }
-    .hoja .post .orig { padding: 6px 0 10px; } .hoja .post .med:has(.carr) + .orig { margin-top: -31px; padding: 0 16px 11px 0; text-align: right; }
+
     .pie.lista { display: flex; justify-content: center; align-items: stretch; gap: 14px; } .pie.lista > .ya { flex: 0 1 380px; padding: 11px; font-size: 16px; } .pie.lista > .acc { flex: 0 1 240px; margin: 0 !important; }
   }
   .fila { padding-top: 18px !important; padding-bottom: 18px !important; } .grupo { text-align: center; margin: 26px 0 12px; } details.yaok { margin-top: 22px; } details.yaok summary { text-align: center; padding: 14px; }
   .hoja .cita, .hoja .ajuste, .fila .cita, .fila .ajuste { padding: 14px 16px; line-height: 1.6; } .hoja .ajuste b:first-child { display: block; margin-bottom: 4px; }
-  #app.dos { display: block !important; max-width: 760px !important; margin-left: auto !important; margin-right: auto !important; } #app h2, #app h3 { text-align: center; } #app.dos h3 { margin-top: 28px; } .ajuste, .cita { white-space: pre-line; } .orig { display: block; text-align: center; }
+  #app.dos { display: block !important; max-width: 760px !important; margin-left: auto !important; margin-right: auto !important; } #app h2, #app h3 { text-align: center; } #app.dos h3 { margin-top: 28px; } .ajuste, .cita { white-space: pre-line; }
 </style>
 </head>
 <body>
@@ -259,11 +262,6 @@
     return '<div class="prog"><div class="t"><span>Avance' + (a.mes ? ' de ' + esc(a.mes) : '') + '</span><b>' + a.listas + ' de ' + a.total + ' aprobadas</b></div><div class="track"><i id="b"></i></div></div>';
   }
   var mes = null;
-  function ficha(x) {
-    if (!x || !mes) return '';
-    var i = mes.piezas.indexOf(x);
-    return '<div class="id">PIEZA ' + (i + 1) + ' DE ' + mes.piezas.length + (x.fecha ? ' · ' + esc(x.fecha) : '') + '</div><div class="det">' + esc([x.formato, x.red].filter(Boolean).join(' · ')) + '</div>';
-  }
   function enlace(acc, idp) {
     return location.pathname + '?s=' + encodeURIComponent(s) + '&accion=' + acc + '&id=' + encodeURIComponent(idp) + '&t=' + encodeURIComponent(t) + (q ? '&q=' + encodeURIComponent(q) : '') + (YO ? '&yo=' + encodeURIComponent(YO) : '');
   }
@@ -323,19 +321,16 @@
     });
     return new Promise(function (ok, no) { var im = new Image(); im.alt = 'Diseño de la pieza'; im.onload = function () { ok(im); }; im.onerror = no; im.src = src; });
   }
-  /* solo se aceptan enlaces de Google Drive o Docs */
-  function original(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.original || '') ? x.original : ''; }
-  function verOriginal(x) { var u = original(x); return u ? '<a class="orig" target="_blank" rel="noopener" href="' + esc(u) + '">Abrir en Drive ›</a>' : ''; }
   function imagen(idp, caja, x) {
     var listo = false, turno = caja.turno = (caja.turno || 0) + 1;
-    function pone(el, nota) { if (caja.turno !== turno) return; caja.innerHTML = '<div class="med"></div>' + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x); caja.firstChild.appendChild(el); }
+    function pone(el, nota) { if (caja.turno !== turno) return; caja.innerHTML = '<div class="med"></div>' + (nota ? '<div class="nota anim">' + nota + '</div>' : ''); caja.firstChild.appendChild(el); }
     function foto(src) { var im = new Image(); im.alt = 'Diseño de la pieza'; im.src = src; return im; }
     traerImg(idp).then(function (r) {
       if (!listo) pone(foto(r.img), r.hd ? 'Cargando en alta calidad…' : '');
       if (!r.hd) return;
       return traerImg(idp, true).then(function (c) { return original2(c.img); }).then(function (el) { listo = true; pone(el, ''); })
         .catch(function () { if (!listo) pone(foto(r.img), ''); });
-    }).catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>' + verOriginal(x); });
+    }).catch(function () { caja.innerHTML = '<div class="cargando">' + T('El diseño no cargó aquí. Puedes verlo en el correo.', 'El diseño no cargó aquí. Puede verlo en el correo.') + '</div>'; });
   }
   /* cambios abiertos de una pieza: [{ n: nombre, c: comentario, mio }]. Las marcas con la versión anterior del script no lo mandan */
   function nombres(l) { var n = l.map(function (y) { return y.n; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }); return n.length > 1 ? n.slice(0, -1).join(', ') + ' y ' + n[n.length - 1] : (n[0] || 'El equipo'); }
@@ -364,8 +359,32 @@
   /* si el enlace se parte en dos renglones, se hace un poco más chico hasta que quepa en uno */
   function renglon() { if (velo) [].forEach.call(velo.querySelectorAll('.copy a'), function (a) { a.style.fontSize = ''; for (var t = parseFloat(getComputedStyle(a).fontSize); a.getClientRects().length > 1 && t > 12; t -= .5) a.style.fontSize = (t - .5) + 'px'; }); }
   window.addEventListener('resize', renglon); if (document.fonts && document.fonts.ready) document.fonts.ready.then(renglon);
+  /* pedir un cambio: el recuadro para escribir va primero; la publicación queda a un lado (o abajo, en teléfono) para consultarla */
+  var BORRADOR = {};
+  function formulario(x) {
+    var otros = x.cambios && x.pide ? x.pide.filter(function (y) { return !y.mio; }) : [];
+    return '<div class="tar"><h4>' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</h4><div class="dentro pedir">' +
+      (otros.length ? '<div class="aviso2"><b>' + esc(nombres(otros)) + ' ya ' + (otros.length > 1 ? 'pidieron' : 'pidió') + ' un cambio.</b> ' + T('Puedes agregar tu comentario y el equipo atiende todo junto.', 'Puede agregar su comentario y el equipo atiende todo junto.') + '</div>' + citas(otros)
+        : x.listo ? '<div class="aviso2"><b>Ya está aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '.</b> ' + T('Si pides un cambio, se detiene hasta que quede ajustada.', 'Si pide un cambio, se detiene hasta que quede ajustada.') + '</div>' : '') +
+      '<label class="ayuda" for="c">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</label><textarea id="c" maxlength="1500" placeholder="' + T('Escribe aquí tu comentario', 'Escriba aquí su comentario') + '">' + esc(BORRADOR[x.id] || '') + '</textarea><button id="e" type="button">Enviar cambio</button><div class="err" id="er"></div></div></div>';
+  }
+  function alPedir(x) {
+    var c = document.getElementById('c'), b = document.getElementById('e'), er = document.getElementById('er');
+    c.oninput = function () { BORRADOR[x.id] = c.value; }; if (window.innerWidth >= 1100) c.focus();
+    b.onclick = function () {
+      var nota = c.value.trim(); if (!nota) { c.focus(); er.textContent = T('Escribe qué quieres cambiar.', 'Escriba qué quiere cambiar.'); return; }
+      id = x.id; er.textContent = ''; b.disabled = true; b.textContent = 'Enviando…';
+      api({ op: 'cambio', nota: nota }).then(function (y) {
+        if (y.error === 'publicada') { b.disabled = false; b.textContent = 'Enviar cambio'; er.textContent = T('Esta publicación ya salió en LinkedIn. Responde el correo y el equipo lo revisa.', 'Esta publicación ya salió en LinkedIn. Responda el correo y el equipo lo revisa.'); return; }
+        if (!y.ok) throw 0;
+        delete BORRADOR[x.id]; cerrarHoja();
+        if (y.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(x.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), y.avance, x.id, y.prueba);
+        else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(x.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), y.avance, x.id, y.prueba);
+      }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; er.textContent = T('No se pudo enviar. Intenta de nuevo.', 'No se pudo enviar. Intente de nuevo.'); });
+    };
+  }
   /* mismos datos que la ficha del correo */
-  function ficha(x) { return '<div class="ficha">' + [['FECHA', x.fecha], ['FORMATO', x.formato], ['RED', x.red], ['IDIOMA', idioma(x).replace(/<[^>]*>/g, '').replace(/^En (.)/, function (m, c) { return c.toUpperCase(); })]].filter(function (y) { return y[1]; }).map(function (y) { return '<div><small>' + y[0] + '</small>' + esc(y[1]) + '</div>'; }).join('') + '</div>'; }
+  function ficha(x) { return !x ? '' : '<div class="ficha">' + [['FECHA', x.fecha], ['FORMATO', x.formato], ['RED', x.red], ['IDIOMA', idioma(x).replace(/<[^>]*>/g, '').replace(/^En (.)/, function (m, c) { return c.toUpperCase(); })]].filter(function (y) { return y[1]; }).map(function (y) { return '<div><small>' + y[0] + '</small>' + esc(y[1]) + '</div>'; }).join('') + '</div>'; }
   function info(x) {
     if (!nuevo(x)) return x.trata ? '<div class="tar"><h4>De qué trata</h4><div class="dentro trata2">' + esc(x.trata) + '</div></div>' : '';
     var p = (x.ajuste.pidio || []), dicho = p.length ? p.map(function (y) { return '<p class="rot">COMENTARIO DE' + (/^Ing\./.test(y.n) ? 'L ' : ' ') + esc(y.n).toUpperCase() + '</p><p class="dicho">“' + esc(String(y.c).trim()) + '”</p>'; }).join('') : x.ajuste.obs ? '<p class="rot">CAMBIO SOLICITADO</p><p class="dicho">' + esc(x.ajuste.obs) + '</p>' : '';
@@ -414,35 +433,37 @@
     if (confirma) return vistos(x) + '<div class="aviso">' + T('Todavía no está aprobada. Revísala y confirma.', 'Todavía no está aprobada. Revísela y confirme.') + '</div><div class="acc">' + ap('Confirmar') + cam('Pedir cambio') + '</div>';
     return vistos(x) + '<div class="acc">' + ap('Aprobar') + cam('Pedir cambio') + '</div>';
   }
-  function abrirHoja(x, confirma, pasa) {
-    var habia = !!velo && pasa; cerrarHoja(true);
+  /* la misma pantalla sirve para ver, aprobar y pedir un cambio (modo 'cambio'): así ninguna se queda atrás */
+  function abrirHoja(x, confirma, pasa, modo) {
+    var habia = !!velo && pasa, pide = modo === 'cambio'; cerrarHoja(true);
     var i = mes.piezas.indexOf(x);
-    velo = document.createElement('div'); velo.className = 'velo pub';
+    velo = document.createElement('div'); velo.className = 'velo pub' + (pide ? ' pidiendo' : '');
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="enc">' +
-      (mes.piezas.length > 1 ? '<button class="ant2" data-ir="' + (i - 1) + '"' + (i < 1 ? ' disabled' : '') + '>‹ Anterior</button><span class="pos"><i>Publicación </i>' + (i + 1) + ' de ' + mes.piezas.length + '</span><button class="sig2" data-ir="' + (i + 1) + '"' + (i > mes.piezas.length - 2 ? ' disabled' : '') + '>Siguiente ›</button>' : '') +
+      (pide ? '<span class="pos solo">✎ Pedir un cambio</span>' : mes.piezas.length > 1 ? '<button class="ant2" data-ir="' + (i - 1) + '"' + (i < 1 ? ' disabled' : '') + '>‹ Anterior</button><span class="pos"><i>Publicación </i>' + (i + 1) + ' de ' + mes.piezas.length + '</span><button class="sig2" data-ir="' + (i + 1) + '"' + (i > mes.piezas.length - 2 ? ' disabled' : '') + '>Siguiente ›</button>' : '') +
       '<button class="cerrarx" data-cerrar="1" aria-label="Cerrar">✕<span> Cerrar</span></button><div class="t">' + esc(x.tema) + '</div></div>' +
-      (mes.piezas.length > 1 ? '<div class="pasos" aria-hidden="true">' + mes.piezas.map(function (y, k) { return '<i' + (k <= i ? ' class="ya2"' : '') + '></i>'; }).join('') + '</div>' : '') +
-      '<div class="cuerpo' + (info(x) ? '' : ' una') + '"><div class="lado">' + ficha(x) + info(x) + '</div><div class="tar post' + (x.ajuste && x.ajuste.antes && mes.icono ? ' comp' : '') + '"><h4>' + (nuevo(x) ? 'Así quedará en LinkedIn' : 'Así se verá en LinkedIn') + '</h4><div class="junto"><div class="ptx"><div class="quien2">' + (mes.icono ? '<img src="' + esc(mes.icono) + '" alt="">' : '') + '<div><b>' + esc((mes.marca || {}).nombre || '') + '</b><span>' + esc(x.fecha || '') + '</span></div></div>' +
+      (!pide && mes.piezas.length > 1 ? '<div class="pasos" aria-hidden="true">' + mes.piezas.map(function (y, k) { return '<i' + (k <= i ? ' class="ya2"' : '') + '></i>'; }).join('') + '</div>' : '') +
+      '<div class="cuerpo' + (info(x) || pide ? '' : ' una') + '"><div class="lado">' + (pide ? formulario(x) + ficha(x) : ficha(x) + info(x)) + '</div><div class="tar post' + (x.ajuste && x.ajuste.antes && mes.icono ? ' comp' : '') + '"><h4>' + (pide ? 'La publicación actual' : nuevo(x) ? 'Así quedará en LinkedIn' : 'Así se verá en LinkedIn') + '</h4><div class="junto"><div class="ptx"><div class="quien2">' + (mes.icono ? '<img src="' + esc(mes.icono) + '" alt="">' : '') + '<div><b>' + esc((mes.marca || {}).nombre || '') + '</b><span>' + esc(x.fecha || '') + '</span></div></div>' +
         '<div class="copy">' + copia(x.copy) + '</div>' + articulo(x) + '</div><div class="pds">' + (x.ajuste && x.ajuste.antes && mes.icono ? '<div class="cual"><button class="si2" data-cual="">Diseño nuevo</button><button data-cual="1">Diseño anterior</button></div>' : '') +
         '<div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div></div></div></div></div>' +
-      '<div class="pie' + (x.listo ? ' lista' : '') + '">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
+      (pide ? '' : '<div class="pie' + (x.listo ? ' lista' : '') + '">' + pie(x, confirma) + '</div>') + '</div>'; velo.abierta = pide ? null : { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     if (!habia) history.pushState({ hoja: 1 }, '');
     var prox = mes.piezas[i + 1]; if (prox && prox.diseno) traerImg(prox.id).catch(function () {}); /* la siguiente ya viene en camino */
     if (x.diseno) imagen(x.id, velo.querySelector('.pz'), x);
     var cp = velo.querySelector('.post .copy'); /* en teléfono, un copy largo se abre con "ver más", como en LinkedIn */
     if (cp && window.innerWidth < 600 && cp.scrollHeight > 520) { cp.classList.add('corto'); cp.insertAdjacentHTML('afterend', '<button class="vermas" type="button">Ver el texto completo</button>'); velo.querySelector('.vermas').onclick = function () { cp.classList.remove('corto'); this.remove(); }; }
-    renglon();
+    renglon(); if (pide) alPedir(x);
     [].forEach.call(velo.querySelectorAll('[data-cual]'), function (b) { b.onclick = function () {
       [].forEach.call(velo.querySelectorAll('[data-cual]'), function (o) { o.classList.toggle('si2', o === b); });
       var caja = velo.querySelector('.pz'); if (!b.getAttribute('data-cual')) return imagen(x.id, caja, x);
       caja.innerHTML = '<div class="cargando"><div class="spin"></div>Cargando el diseño anterior…</div>'; var turno = caja.turno = (caja.turno || 0) + 1;
       traerImg(x.id, false, true).then(function (r) { return original2(r.img); }).then(function (el) { if (caja.turno !== turno) return; caja.innerHTML = '<div class="med"></div>'; caja.firstChild.appendChild(el); })
-        .catch(function () { if (caja.turno === turno) caja.innerHTML = '<div class="cargando">El diseño anterior no cargó aquí.</div><a class="orig" target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Abrirlo en Drive ›</a>'; });
+        .catch(function () { if (caja.turno === turno) caja.innerHTML = '<div class="cargando">El diseño anterior no cargó aquí.</div>'; });
     }; });
   }
   document.addEventListener('click', function (ev) {
     if (velo && (ev.target === velo || ev.target.closest('[data-cerrar]'))) return cerrarHoja();
+    var cm = velo && velo.abierta && ev.target.closest('a.cam'), px = cm && pieza(velo.abierta.id); if (px && px.copy) { ev.preventDefault(); return abrirHoja(px, false, true, 'cambio'); }
     var ir = velo && ev.target.closest('[data-ir]'); if (ir) { var y = !ir.disabled && mes.piezas[+ir.getAttribute('data-ir')]; if (y) abrirHoja(y, false, true); return; }
     if (ev.target.closest('[data-ap],[data-todo]')) return;
     var f = ev.target.closest('[data-ver]'); if (!f || !mes) return;
@@ -504,7 +525,6 @@
   }
   setInterval(alDia, 40000);
   document.addEventListener('visibilitychange', alDia); window.addEventListener('focus', alDia);
-  function ficha2(r) { return r.copy && r.usarCopy ? '<div class="help" style="margin-top:12px">Texto actual:</div><div style="text-align:left;white-space:pre-wrap;font-size:14px;line-height:1.5;background:var(--fondo);border-radius:12px;padding:12px">' + esc(r.copy) + '</div>' : ''; }
   function error(msg) { app.innerHTML = '<div class="ico" style="background:#B42318">' + ALERTA + '</div><h1>No se pudo completar</h1><div class="tema">' + esc(msg) + '</div>'; }
   function fallo(r) {
     marca(r && r.marca);
@@ -569,29 +589,14 @@
       var r = rr[0];
       if (!r.ok) return fallo(r);
       marca(r.marca);
-      var x = pieza(id), completa = !!(r.usarCopy && r.copy);
-      /* con texto disponible: la pieza (diseño y texto) junto al formulario; en el teléfono, una debajo de otra */
-      var pz = completa ? '<div><h1>' + esc(r.tema) + '</h1>' + meta(x || r) + '<div class="pz" style="margin-top:14px">' + (r.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div>' +
-        '<div class="help" style="margin-top:12px">' + T('Texto actual:', 'Texto actual:') + '</div><div class="copy">' + esc(r.copy) + '</div>' + articulo(r) + '</div>' : '<h1>' + esc(r.tema) + '</h1>';
-      app.classList.add('cambio'); app.classList.toggle('dos', completa); app.parentNode.classList.toggle('ancho', completa);
-      var otros = x && x.cambios && x.pide ? x.pide.filter(function (y) { return !y.mio; }) : [];
-      var previo = otros.length ? '<div class="aviso2"><b>' + esc(nombres(otros)) + ' ya ' + (otros.length > 1 ? 'pidieron' : 'pidió') + ' un cambio.</b> ' + T('Puedes agregar tu comentario y el equipo atiende todo junto.', 'Puede agregar su comentario y el equipo atiende todo junto.') + '</div>' + citas(otros)
-        : x && x.listo ? '<div class="aviso2"><b>Ya está aprobada' + (x.quien && x.quien.n ? ' por ' + esc(x.quien.n) : '') + '.</b> ' + T('Si pides un cambio, se detiene hasta que quede ajustada.', 'Si pide un cambio, se detiene hasta que quede ajustada.') + '</div>' : '';
-      app.innerHTML = pz + '<div>' + previo + '<label for="c">' + T('¿Qué quieres cambiar?', '¿Qué quiere cambiar?') + '</label><div class="help">' + T('Por ejemplo: cambiar una palabra, acortar el texto o usar otra foto.', 'Por ejemplo: cambiar "contenedor" por "embarque", acortar el texto o usar otra imagen.') + '</div><textarea id="c" maxlength="1500"></textarea><button id="e">Enviar cambio</button><div class="err" id="er"></div></div>';
-      if (completa && r.diseno) imagen(id, app.querySelector('.pz'), r);
-      if (!completa || window.innerWidth >= 820) document.getElementById('c').focus();
-      document.getElementById('e').onclick = function () {
-        var c = document.getElementById('c').value.trim(), b = this;
-        if (!c) { document.getElementById('c').focus(); return; }
-        b.disabled = true; b.textContent = 'Enviando…';
-        api({ op: 'cambio', nota: c }).then(function (x) {
-          if (x.error === 'publicada') { b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = T('Esta publicación ya salió en LinkedIn. Responde el correo y el equipo lo revisa.', 'Esta publicación ya salió en LinkedIn. Responda el correo y el equipo lo revisa.'); return; }
-          if (!x.ok) throw 0;
-          app.classList.remove('cambio');
-          if (x.aplicado) final(OK, '#1E8449', 'Cambio aplicado', esc(r.tema) + '<br>' + T('Ajustamos el texto y la pieza quedó aprobada.', 'Se ajustó el texto y la pieza quedó aprobada.'), x.avance, id, x.prueba);
-          else final(LAPIZ, '#E0A100', 'Cambio enviado', esc(r.tema) + '<br>' + T('El equipo lo aplica y te llega la pieza corregida.', 'El equipo lo aplica y le hace llegar la pieza corregida.'), x.avance, id, x.prueba);
-        }).catch(function () { b.disabled = false; b.textContent = 'Enviar cambio'; document.getElementById('er').textContent = 'No se pudo enviar. Intenta de nuevo.'; });
-      };
+      var x = pieza(id);
+      if (r.usarCopy && r.copy) {
+        if (!x || !x.copy) { x = Object.assign({}, r, x || {}, { id: id, copy: r.copy }); mes = mes || { piezas: [], marca: r.marca }; }
+        if (mes.avance) fondoMes(''); else app.innerHTML = '<h1>' + esc(r.tema) + '</h1><div class="tema">' + T('Para responder, usa los botones del correo. Ya puedes cerrar esta pestaña.', 'Para responder, use los botones del correo. Ya puede cerrar esta pestaña.') + '</div>';
+        return abrirHoja(x, false, false, 'cambio');
+      }
+      /* publicaciones sin texto en la hoja: solo el recuadro para escribir */
+      x = x || Object.assign({}, r, { id: id }); app.classList.add('cambio'); app.innerHTML = '<h1>' + esc(r.tema) + '</h1>' + formulario(x); alPedir(x);
     }).catch(red);
   } else {
     error('Usa los botones del correo.');
