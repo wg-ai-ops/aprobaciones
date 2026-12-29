@@ -141,21 +141,38 @@
     #app.dos .lista { margin-top: 0; }
     .velo { align-items: center; padding: 28px; }
     .hoja { max-width: 960px; border-radius: 18px; max-height: 90vh; }
-    .hoja .cuerpo { grid-template-columns: 1.05fr 1fr; align-items: start; gap: 24px; padding: 20px; }
-    .hoja .pz img, .hoja .pz video, .hoja .cinta canvas { max-height: calc(90vh - 305px); }
+    /* tableta y computadora: el diseño a la izquierda; a la derecha, qué se corrigió y el texto */
+    .hoja .cuerpo { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+    .hoja .post { display: contents; } .hoja .ptx, .hoja .pds { background: #fff; border: 1px solid #E1E8F0; border-radius: 14px; overflow: hidden; text-align: left; } .hoja .ptx > h4 { margin: 0; padding: 12px 16px; font: 700 15px Poppins, Arial, sans-serif; color: var(--c); text-align: center; border-bottom: 1px solid #E1E8F0; background: #FAFCFE; }
+    .hoja .pds { grid-column: 1; grid-row: 1 / span 2; } .hoja .cuerpo > .tar:not(.post), .hoja .ptx { grid-column: 2; } .hoja .pds .cual { margin: 14px 16px; } .hoja .pds .pz { margin: 0; }
+    .hoja .pz img, .hoja .pz video, .hoja .cinta canvas { max-height: none; }
     .cambio.dos { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; text-align: left; align-items: start; }
     .cambio.dos label { margin-top: 0; }
   }
 
   /* orden y aire: todo centrado y con la misma separación en teléfono, tableta y computadora */
-  .hoja .cab { justify-content: center; text-align: center; padding: 60px 20px 16px; } .hoja .cab .t { font-size: 19px; line-height: 1.35; } .hoja .cab .cerrarx { position: absolute; right: 14px; top: 12px; }
-  .hoja .cab .meta { display: block; margin-top: 6px; line-height: 1.9; } .hoja .nav { padding: 12px 20px; }
-  .hoja .cuerpo { padding: 22px 20px 26px; gap: 22px; } .hoja .copy { padding: 18px 20px; line-height: 1.6; } .hoja .trata { text-align: center; line-height: 1.6; margin-bottom: 14px; }
-  .hoja .pie { padding: 16px 20px 20px; } .hoja .acc { gap: 14px; } .hoja .cta { padding-top: 12px; } .orig { display: inline-block; margin-top: 10px; }
+  .hoja .cab { justify-content: center; text-align: center; padding: 18px 58px 14px; } .hoja .cab .t { font-size: 18px; line-height: 1.35; } .hoja .cab .cerrarx { position: absolute; right: 10px; top: 12px; width: 40px; height: 40px; padding: 0; border-radius: 50%; font-size: 17px; } .hoja .cab .cerrarx span { display: none; }
+  .hoja .cab .meta { display: block; margin-top: 5px; line-height: 1.8; font-size: 14px; } .hoja .nav { padding: 9px 14px; } .hoja .nav span { font-size: 14px; }
+  .hoja .cuerpo { padding: 18px 14px 24px; gap: 16px; background: var(--fondo); align-content: start; }
+  /* cada parte en su propia tarjeta: qué se corrigió y cómo quedará */
+  .tar { background: #fff; border: 1px solid #E1E8F0; border-radius: 14px; overflow: hidden; text-align: left; } .tar > h4 { margin: 0; padding: 12px 16px; font: 700 15px Poppins, Arial, sans-serif; color: var(--c); text-align: center; border-bottom: 1px solid #E1E8F0; background: #FAFCFE; }
+  .tar .dentro { padding: 14px 16px 16px; font-size: 15px; line-height: 1.55; } .tar .rot { font-size: 12px; font-weight: 700; letter-spacing: .5px; color: var(--gr); margin: 0 0 4px; } .tar .dicho { font-style: italic; white-space: pre-line; margin: 0 0 14px; }
+  .tar ul { list-style: none; margin: 0; padding: 0; } .tar li { padding: 5px 0 5px 26px; position: relative; } .tar li:before { content: '✓'; position: absolute; left: 2px; color: #1E8449; font-weight: 700; }
+  .post .quien2 { display: flex; align-items: center; gap: 11px; padding: 14px 16px 4px; } .post .quien2 img { width: 44px; height: 44px; border: 1px solid #E2E2E2; border-radius: 5px; } .post .quien2 b { display: block; font-size: 15px; line-height: 1.3; } .post .quien2 span { font-size: 13px; color: var(--gr); }
+  .hoja .post .copy { background: none; border-radius: 0; padding: 10px 16px 14px; font-size: 15px; line-height: 1.55; } .hoja .post .copy.corto { max-height: 7.9em; overflow: hidden; -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); padding-bottom: 0; }
+  .hoja .vermas { display: block; width: auto; margin: 4px auto 14px; padding: 8px 18px; background: none; border: 0; color: var(--b); font: 700 15px Poppins, Arial, sans-serif; text-decoration: underline; }
+  .hoja .post .pz img, .hoja .post .pz video, .hoja .post .cinta { border-radius: 0; border-left: 0; border-right: 0; } .hoja .post .cargando { border-radius: 0; }
+  .cual { display: flex; gap: 0; margin: 2px 16px 14px; border: 2px solid var(--b); border-radius: 12px; overflow: hidden; } .hoja .cual button { flex: 1; width: auto; margin: 0; padding: 10px 6px; border-radius: 0; background: #fff; color: var(--b); font: 700 14px Poppins, Arial, sans-serif; } .hoja .cual button.si2 { background: var(--b); color: #fff; }
+  .hoja .cta { padding-top: 12px; } .hoja .post .orig { display: block; text-align: center; font-size: 13px; font-weight: 600; color: var(--gr); padding: 12px 0 14px; margin: 0; }
+  .hoja .pie { padding: 12px 14px 14px; } .hoja .acc { gap: 12px; }
+  .chip { display: inline-block; font-size: 12px; font-weight: 700; color: #8A5A00; background: #FFF3D6; border-radius: 12px; padding: 3px 10px; margin-top: 6px; }
+  /* las flechas van debajo del diseño, para no taparlo */
+  .hoja .carr { display: grid; grid-template-columns: 58px 1fr 58px; align-items: center; } .hoja .cinta { grid-column: 1 / -1; grid-row: 1; } .hoja .carr .ant, .hoja .carr .sig { position: static; grid-row: 2; width: 46px; height: 46px; line-height: 40px; margin: 12px auto 0; background: var(--b); color: #fff; box-shadow: none; } .hoja .carr .ant { grid-column: 1; } .hoja .carr .sig { grid-column: 3; } .hoja .carr .cta { grid-column: 2; grid-row: 2; font-size: 14px; font-weight: 600; }
+  @media (max-width: 599px) { .hoja .cta .des { display: none; } .hoja .pz img, .hoja .pz video, .hoja .cinta canvas { max-height: none; } }
   .fila { padding-top: 18px !important; padding-bottom: 18px !important; } .grupo { text-align: center; margin: 26px 0 12px; } details.yaok { margin-top: 22px; } details.yaok summary { text-align: center; padding: 14px; }
   .hoja .cita, .hoja .ajuste, .fila .cita, .fila .ajuste { padding: 14px 16px; line-height: 1.6; } .hoja .ajuste b:first-child { display: block; margin-bottom: 4px; }
   #app.dos { display: block !important; max-width: 760px !important; margin-left: auto !important; margin-right: auto !important; } #app h2, #app h3 { text-align: center; } #app.dos h3 { margin-top: 28px; } .ajuste, .cita { white-space: pre-line; } .orig { display: block; text-align: center; }
-  @media (min-width: 600px) { .hoja .cab { padding: 24px 130px 18px; } .hoja .cab .cerrarx { top: 22px; right: 22px; } .hoja .cuerpo { padding: 28px 32px 32px; gap: 28px; } .hoja .nav, .hoja .pie { padding-left: 32px; padding-right: 32px; } .hoja .acc { max-width: 620px; margin-left: auto; margin-right: auto; } }
+  @media (min-width: 600px) { .hoja .cab { padding: 22px 130px 16px; } .hoja .cab .t { font-size: 20px; } .hoja .cab .cerrarx { top: 20px; right: 22px; width: auto; padding: 0 16px; border-radius: 10px; font-size: 15px; } .hoja .cab .cerrarx span { display: inline; } .hoja .cuerpo { padding: 24px 28px 30px; gap: 24px; } .hoja .nav, .hoja .pie { padding-left: 28px; padding-right: 28px; } .hoja .acc { max-width: 620px; margin-left: auto; margin-right: auto; } }
 </style>
 </head>
 <body>
@@ -217,10 +234,10 @@
   function articulo(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.articulo || '') ? '<a class="art" target="_blank" rel="noopener" href="' + esc(x.articulo) + '">📄 Leer el artículo completo</a>' : ''; }
   var IMG = {};
   /* primero llega una vista rápida y enseguida el original de Drive en alta calidad (video, PDF o imagen) */
-  function traerImg(idp, completa) {
-    var k = idp + (completa ? '+' : '');
+  function traerImg(idp, completa, antes) {
+    var k = idp + (antes ? '-' : completa ? '+' : '');
     if (!IMG[k]) {
-      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (completa ? '&completa=1' : '') + (q ? '&q=' + encodeURIComponent(q) : '');
+      var u = 'https://script.google.com/macros/s/' + encodeURIComponent(s) + '/exec?accion=api&op=img&t=' + encodeURIComponent(t) + '&id=' + encodeURIComponent(idp) + (antes ? '&antes=1' : completa ? '&completa=1' : '') + (q ? '&q=' + encodeURIComponent(q) : '');
       IMG[k] = fetch(u, { credentials: 'omit', redirect: 'follow' }).then(function (r) { return r.json(); }).then(function (r) { if (!r || !r.img) throw 0; return r; });
       IMG[k].catch(function () { delete IMG[k]; });
     }
@@ -258,10 +275,10 @@
         c.width = vp.width; c.height = vp.height; cinta.appendChild(c); return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }); }
       var p = Promise.resolve(); for (var i = 1; i <= n; i++) (function (k) { p = p.then(function () { return lamina(k); }); todas.push(p); })(i);
       if (n > 1) {
-        caja.insertAdjacentHTML('beforeend', '<button class="ant" type="button" aria-label="Lámina anterior">‹</button><button class="sig" type="button" aria-label="Lámina siguiente">›</button><div class="cta">Lámina 1 de ' + n + ' · ' + T('Desliza para ver las láminas', 'Deslice para ver las láminas') + '</div>');
+        caja.insertAdjacentHTML('beforeend', '<button class="ant" type="button" aria-label="Lámina anterior">‹</button><button class="sig" type="button" aria-label="Lámina siguiente">›</button><div class="cta">Lámina 1 de ' + n + '<span class="des"> · ' + T('Desliza para ver las láminas', 'Deslice para ver las láminas') + '</span></div>');
         var act = 0, mover = function (d) { act = Math.max(0, Math.min(n - 1, act + d)); cinta.scrollTo({ left: act * cinta.clientWidth, behavior: 'smooth' }); };
         caja.querySelector('.ant').onclick = function () { mover(-1); }; caja.querySelector('.sig').onclick = function () { mover(1); };
-        cinta.addEventListener('scroll', function () { act = Math.round(cinta.scrollLeft / (cinta.clientWidth || 1)); caja.querySelector('.cta').textContent = 'Lámina ' + (act + 1) + ' de ' + n + ' · ' + T('Desliza para ver las láminas', 'Deslice para ver las láminas'); });
+        cinta.addEventListener('scroll', function () { act = Math.round(cinta.scrollLeft / (cinta.clientWidth || 1)); caja.querySelector('.cta').firstChild.nodeValue = 'Lámina ' + (act + 1) + ' de ' + n; });
       }
       return todas[0].then(function () { return caja; });
     });
@@ -271,8 +288,8 @@
   function original(x) { return x && /^https:\/\/(docs|drive)\.google\.com\//.test(x.original || '') ? x.original : ''; }
   function verOriginal(x) { var u = original(x); return u ? '<a class="orig" target="_blank" rel="noopener" href="' + esc(u) + '">Abrir en Drive ›</a>' : ''; }
   function imagen(idp, caja, x) {
-    var listo = false;
-    function pone(el, nota) { caja.innerHTML = '<div class="med"></div>' + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x); caja.firstChild.appendChild(el); }
+    var listo = false, turno = caja.turno = (caja.turno || 0) + 1;
+    function pone(el, nota) { if (caja.turno !== turno) return; caja.innerHTML = '<div class="med"></div>' + (nota ? '<div class="nota anim">' + nota + '</div>' : '') + verOriginal(x); caja.firstChild.appendChild(el); }
     function foto(src) { var im = new Image(); im.alt = 'Diseño de la pieza'; im.src = src; return im; }
     traerImg(idp).then(function (r) {
       if (!listo) pone(foto(r.img), r.hd ? 'Cargando en alta calidad…' : '');
@@ -303,11 +320,10 @@
     return (faltan.length ? '<div class="grupo">' + 'Publicaciones corregidas · ' + (faltan.length === 1 ? 'falta 1' : 'faltan ' + faltan.length) + '</div>' + une(faltan) : '') +
       (ok.length ? '<details class="yaok"' + (faltan.length ? '' : ' open') + '><summary>✓ Ya aprobadas (' + ok.length + ')</summary>' + une(ok) + '</details>' : '');
   }
-  function ajustado(x) {
-    if (!nuevo(x)) return '';
-    var de = nombres(x.ajuste.pidio || []);
-    return ((x.ajuste.pidio || []).length ? x.ajuste.pidio : x.ajuste.obs ? [{ n: de, c: x.ajuste.obs }] : []).map(function (y) { return '<div class="cita"><b>' + (('Comentario de' + (/^Ing\./.test(y.n) ? 'l ' : ' ') + esc(y.n))) + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
-      '<div class="ajuste"><b>LO QUE SE CORRIGIÓ</b>' + esc(x.ajuste.que) + (x.ajuste.antes ? '<br><a target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Ver el diseño anterior ›</a>' : '') + '</div>';
+  function info(x) {
+    if (!nuevo(x)) return x.trata ? '<div class="tar"><h4>De qué trata</h4><div class="dentro">' + esc(x.trata) + '</div></div>' : '';
+    var p = (x.ajuste.pidio || []), dicho = p.length ? p.map(function (y) { return '<p class="rot">COMENTARIO DE' + (/^Ing\./.test(y.n) ? 'L ' : ' ') + esc(y.n).toUpperCase() + '</p><p class="dicho">“' + esc(String(y.c).trim()) + '”</p>'; }).join('') : x.ajuste.obs ? '<p class="rot">CAMBIO SOLICITADO</p><p class="dicho">' + esc(x.ajuste.obs) + '</p>' : '';
+    return '<div class="tar"><h4>Qué se corrigió</h4><div class="dentro">' + dicho + '<p class="rot">CORRECCIONES</p><ul>' + String(x.ajuste.que).split(/\n+/).filter(Boolean).map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div></div>';
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
@@ -316,7 +332,7 @@
     var completa = mes.botones && mes.piezas.some(function (x) { return x.copy; });
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + (mes.varios ? '<div class="vivo"><i></i>' + T('Se actualiza sola con lo que respondan los demás.', 'Se actualiza sola con lo que respondan los demás.') + '</div>' : '') +
       (mes.personas ? '<div class="soy">' + T('Respondes como ', 'Responde como ') + '<b>' + esc(YO) + '</b> · <button data-soy="">Cambiar</button></div>' : '') +
-      (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y ', 'Aquí mismo puede ver y ') + (mes.soloVB ? 'responder' : 'aprobar') + T(' las demás. También puedes hacerlo desde el correo, como prefieras.', ' las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
+      (completa ? '<div class="guia">' + T('Toca una publicación para verla completa.', 'Toque una publicación para verla completa.') + '</div>' : '') +
       agrupar(function (x, i) {
       var qq = x.cambios && x.pide && x.pide.length ? nombres(x.pide) : x.quien && x.quien.n, qn = qq ? '<span class="q">' + esc(qq) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
@@ -324,7 +340,7 @@
       var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
-        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + (nuevo(x) ? '<div class="ajuste"><b>LO QUE SE CORRIGIÓ</b>' + esc(x.ajuste.que) + '</div>' : '') + '</div></div>';
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + (nuevo(x) ? '<span class="chip">Corregida</span>' : '') + '</div></div>';
       return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
     }) + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ ' + (mes.soloVB ? 'Dar visto bueno a las ' + pend : 'Aprobar las ' + pend + ' pendientes') + '</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
@@ -356,14 +372,25 @@
     var habia = !!velo && pasa; cerrarHoja(true);
     var i = mes.piezas.indexOf(x);
     velo = document.createElement('div'); velo.className = 'velo';
-    velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
+    velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1" aria-label="Cerrar">✕<span> Cerrar</span></button></div>' +
       (mes.piezas.length > 1 ? '<div class="nav"><button data-ir="' + (i - 1) + '"' + (i < 1 ? ' disabled' : '') + '>‹ Anterior</button><span>Publicación ' + (i + 1) + ' de ' + mes.piezas.length + '</span><button data-ir="' + (i + 1) + '"' + (i > mes.piezas.length - 2 ? ' disabled' : '') + '>Siguiente ›</button></div>' : '') +
-      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + ajustado(x) + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
+      '<div class="cuerpo' + (info(x) ? '' : ' una') + '">' + info(x) + '<div class="tar post"><div class="ptx"><h4>' + (nuevo(x) ? 'Así quedará en LinkedIn' : 'Así se verá en LinkedIn') + '</h4><div class="quien2">' + (mes.icono ? '<img src="' + esc(mes.icono) + '" alt="">' : '') + '<div><b>' + esc((mes.marca || {}).nombre || '') + '</b><span>' + esc(x.fecha || '') + '</span></div></div>' +
+        '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div><div class="pds">' + (x.ajuste && x.ajuste.antes && mes.icono ? '<div class="cual"><button class="si2" data-cual="">Diseño nuevo</button><button data-cual="1">Diseño anterior</button></div>' : '') +
+        '<div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div></div></div></div>' +
       '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     if (!habia) history.pushState({ hoja: 1 }, '');
     var prox = mes.piezas[i + 1]; if (prox && prox.diseno) traerImg(prox.id).catch(function () {}); /* la siguiente ya viene en camino */
     if (x.diseno) imagen(x.id, velo.querySelector('.pz'), x);
+    var cp = velo.querySelector('.post .copy'); /* en teléfono, un copy largo se abre con "ver más", como en LinkedIn */
+    if (cp && window.innerWidth < 600 && cp.scrollHeight > 520) { cp.classList.add('corto'); cp.insertAdjacentHTML('afterend', '<button class="vermas" type="button">Ver el texto completo</button>'); velo.querySelector('.vermas').onclick = function () { cp.classList.remove('corto'); this.remove(); }; }
+    [].forEach.call(velo.querySelectorAll('[data-cual]'), function (b) { b.onclick = function () {
+      [].forEach.call(velo.querySelectorAll('[data-cual]'), function (o) { o.classList.toggle('si2', o === b); });
+      var caja = velo.querySelector('.pz'); if (!b.getAttribute('data-cual')) return imagen(x.id, caja, x);
+      caja.innerHTML = '<div class="cargando"><div class="spin"></div>Cargando el diseño anterior…</div>'; var turno = caja.turno = (caja.turno || 0) + 1;
+      traerImg(x.id, false, true).then(function (r) { return original2(r.img); }).then(function (el) { if (caja.turno !== turno) return; caja.innerHTML = '<div class="med"></div>'; caja.firstChild.appendChild(el); })
+        .catch(function () { if (caja.turno === turno) caja.innerHTML = '<div class="cargando">El diseño anterior no cargó aquí.</div><a class="orig" target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Abrirlo en Drive ›</a>'; });
+    }; });
   }
   document.addEventListener('click', function (ev) {
     if (velo && (ev.target === velo || ev.target.closest('[data-cerrar]'))) return cerrarHoja();
