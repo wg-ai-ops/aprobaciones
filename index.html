@@ -305,7 +305,8 @@
   }
   function ajustado(x) {
     if (!nuevo(x)) return '';
-    return (x.ajuste.pidio || []).map(function (y) { return '<div class="cita"><b>' + (y.mio ? T('Tu observación', 'Su observación') : 'Observación de ' + esc(y.n)) + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
+    var de = nombres(x.ajuste.pidio || []);
+    return (x.ajuste.obs ? [{ n: de, c: x.ajuste.obs }] : x.ajuste.pidio || []).map(function (y) { return '<div class="cita"><b>' + (y.mio ? T('Tu observación', 'Su observación') : ('Observación de ' + (/^Ing\./.test(y.n) ? 'el ' : '') + esc(y.n)).replace('de el ', 'del ')) + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
       '<div class="ajuste"><b>AJUSTES REALIZADOS</b>' + esc(x.ajuste.que) + (x.ajuste.antes ? '<br><a target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Ver el diseño anterior ›</a>' : '') + '</div>';
   }
   function lista(yo) {
