@@ -345,7 +345,7 @@
     var habia = !!velo && pasa; cerrarHoja(true);
     var i = mes.piezas.indexOf(x);
     velo = document.createElement('div'); velo.className = 'velo';
-    velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
+    velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
       (mes.piezas.length > 1 ? '<div class="nav"><button data-ir="' + (i - 1) + '"' + (i < 1 ? ' disabled' : '') + '>‹ Anterior</button><span>Publicación ' + (i + 1) + ' de ' + mes.piezas.length + '</span><button data-ir="' + (i + 1) + '"' + (i > mes.piezas.length - 2 ? ' disabled' : '') + '>Siguiente ›</button></div>' : '') +
       '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + ajustado(x) + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
       '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
