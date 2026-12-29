@@ -300,14 +300,14 @@
     var filas = mes.piezas.map(function (x, i) { return [x, f(x, i)]; }), une = function (l) { return l.map(function (y) { return y[1]; }).join(''); };
     if (!(mes.version > 1)) return une(filas);
     var ok = filas.filter(function (y) { return y[0].listo; }), faltan = filas.filter(function (y) { return !y[0].listo; });
-    return (faltan.length ? '<div class="grupo">' + (mes.version === 2 ? 'Segunda' : mes.version === 3 ? 'Tercera' : mes.version + '.ª') + ' versión · ' + (faltan.length === 1 ? 'falta 1' : 'faltan ' + faltan.length) + '</div>' + une(faltan) : '') +
+    return (faltan.length ? '<div class="grupo">' + 'Publicaciones corregidas · ' + (faltan.length === 1 ? 'falta 1' : 'faltan ' + faltan.length) + '</div>' + une(faltan) : '') +
       (ok.length ? '<details class="yaok"' + (faltan.length ? '' : ' open') + '><summary>✓ Ya aprobadas (' + ok.length + ')</summary>' + une(ok) + '</details>' : '');
   }
   function ajustado(x) {
     if (!nuevo(x)) return '';
     var de = nombres(x.ajuste.pidio || []);
-    return (x.ajuste.obs ? [{ n: de, c: x.ajuste.obs }] : x.ajuste.pidio || []).map(function (y) { return '<div class="cita"><b>' + (y.mio ? T('Tu observación', 'Su observación') : ('Observación de ' + (/^Ing\./.test(y.n) ? 'el ' : '') + esc(y.n)).replace('de el ', 'del ')) + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
-      '<div class="ajuste"><b>AJUSTES REALIZADOS</b>' + esc(x.ajuste.que) + (x.ajuste.antes ? '<br><a target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Ver el diseño anterior ›</a>' : '') + '</div>';
+    return (x.ajuste.obs ? [{ n: de, c: x.ajuste.obs }] : x.ajuste.pidio || []).map(function (y) { return '<div class="cita"><b>' + (y.mio ? 'Cambio solicitado' : ('Cambio solicitado por ' + (/^Ing\./.test(y.n) ? 'el ' : '') + esc(y.n))) + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
+      '<div class="ajuste"><b>LO QUE SE CORRIGIÓ</b>' + esc(x.ajuste.que) + (x.ajuste.antes ? '<br><a target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Ver el diseño anterior ›</a>' : '') + '</div>';
   }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
@@ -324,7 +324,7 @@
       var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
-        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + (nuevo(x) ? '<div class="ajuste"><b>AJUSTES REALIZADOS</b>' + esc(x.ajuste.que) + '</div>' : '') + '</div></div>';
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + (nuevo(x) ? '<div class="ajuste"><b>LO QUE SE CORRIGIÓ</b>' + esc(x.ajuste.que) + '</div>' : '') + '</div></div>';
       return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
     }) + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ ' + (mes.soloVB ? 'Dar visto bueno a las ' + pend : 'Aprobar las ' + pend + ' pendientes') + '</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
