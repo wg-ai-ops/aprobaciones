@@ -112,6 +112,14 @@
   .cita { margin-top: 8px; padding: 8px 12px; border-left: 3px solid #E0A100; background: #FFF9EB; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.45; text-align: left; color: #5B4300; white-space: pre-wrap; overflow-wrap: anywhere; }
   .aviso2 { margin: 12px 0 0; padding: 12px 14px; background: #FFF4D6; border-radius: 10px; font-size: 15px; line-height: 1.5; text-align: left; color: #5B4300; }
   .cita b { display: inline !important; }
+  /* segunda versión: lo pedido, lo ajustado y las ya aprobadas en un desplegable */
+  .ajuste { margin: 0 0 12px; padding: 10px 12px; border-left: 4px solid #1E8449; background: #EEF8F2; border-radius: 0 8px 8px 0; font-size: 14px; line-height: 1.45; text-align: left; color: #14432A; }
+  .ajuste b { display: block !important; font-size: 12px !important; letter-spacing: .6px; color: #1E6B3F !important; margin-bottom: 2px; } .ajuste a { display: inline-block; margin-top: 6px; font-weight: 700; color: #1E6B3F; }
+  .hoja .cuerpo .cita { margin: 0 0 8px; } .fila .ajuste { margin: 8px 0 0; font-size: 13px; }
+  .grupo { font-weight: 700; font-size: 14px; color: #7A4A0B; background: #FFF4DB; border-radius: 9px; padding: 8px 12px; margin: 12px 0 4px; }
+  details.yaok { margin-top: 14px; border: 1.5px solid #CFE5D8; border-radius: 12px; padding: 0 12px; background: #F8FCFA; } details.yaok summary { cursor: pointer; font-weight: 700; font-size: 14px; color: #1E6B3F; padding: 12px 0; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  details.yaok summary::-webkit-details-marker { display: none; } details.yaok summary::after { content: 'Ver ▾'; font-size: 13px; } details.yaok[open] summary::after { content: 'Ocultar ▴'; }
+  .grande .fila.abre { align-items: flex-start; } .grande .ajuste { font-size: 16px; } .grande .grupo, .grande details.yaok summary { font-size: 16px; }
   .cambio .aviso2 { margin: 0 0 4px; } #app.cambio .aviso2 + label, #app.cambio .cita + label { display: block; margin-top: 20px; }
   .hoja .ya + .acc { margin-top: 10px; }
   .hoja .pie .cita { margin: 0 0 10px; max-height: 96px; overflow: auto; }
@@ -267,6 +275,20 @@
     if (idp) return final(OK, '#1E8449', r.ya ? 'Ya estaba aprobada' : 'Aprobada', esc(r.tema), r.avance, idp, r.prueba);
     return final(OK, '#1E8449', r.n ? (r.n === 1 ? '1 pieza aprobada' : r.n + ' piezas aprobadas') : 'No había piezas pendientes', '', r.avance, null, r.prueba);
   }
+  /* segunda versión: arriba lo que falta por responder; lo aprobado queda guardado en un desplegable. Las marcas que no mandan "version" siguen igual */
+  function nuevo(x) { return !!(x && x.ajuste && x.ajuste.que && !x.listo && !x.cambios); }
+  function agrupar(f) {
+    var filas = mes.piezas.map(function (x, i) { return [x, f(x, i)]; }), une = function (l) { return l.map(function (y) { return y[1]; }).join(''); };
+    if (!(mes.version > 1)) return une(filas);
+    var ok = filas.filter(function (y) { return y[0].listo; }), faltan = filas.filter(function (y) { return !y[0].listo; });
+    return (faltan.length ? '<div class="grupo">' + (mes.version === 2 ? 'Segunda' : mes.version === 3 ? 'Tercera' : mes.version + '.ª') + ' versión · ' + (faltan.length === 1 ? 'falta 1' : 'faltan ' + faltan.length) + '</div>' + une(faltan) : '') +
+      (ok.length ? '<details class="yaok"' + (faltan.length ? '' : ' open') + '><summary>✓ Ya aprobadas (' + ok.length + ')</summary>' + une(ok) + '</details>' : '');
+  }
+  function ajustado(x) {
+    if (!nuevo(x)) return '';
+    return (x.ajuste.pidio || []).map(function (y) { return '<div class="cita"><b>' + (y.mio ? T('Tú pediste', 'Usted pidió') : esc(y.n) + ' pidió') + ':</b> ' + esc(y.c) + '</div>'; }).join('') +
+      '<div class="ajuste"><b>LO QUE SE AJUSTÓ</b>' + esc(x.ajuste.que) + (x.ajuste.antes ? '<br><a target="_blank" rel="noopener" href="' + esc(x.ajuste.antes) + '">Ver el diseño anterior ›</a>' : '') + '</div>';
+  }
   function lista(yo) {
     if (!mes || !mes.piezas.length) return '';
     var pend = porResponder().length;
@@ -275,16 +297,16 @@
     return '<div class="lista"><h3>Estado de todas las piezas</h3>' + (mes.varios ? '<div class="vivo"><i></i>' + T('Se actualiza sola con lo que respondan los demás.', 'Se actualiza sola con lo que respondan los demás.') + '</div>' : '') +
       (mes.personas ? '<div class="soy">' + T('Respondes como ', 'Responde como ') + '<b>' + esc(YO) + '</b> · <button data-soy="">Cambiar</button></div>' : '') +
       (completa ? '<div class="guia">' + T('Aquí mismo puedes ver y ', 'Aquí mismo puede ver y ') + (mes.soloVB ? 'responder' : 'aprobar') + T(' las demás. También puedes hacerlo desde el correo, como prefieras.', ' las demás. También puede hacerlo desde el correo, como prefiera.') + '</div>' : '') +
-      mes.piezas.map(function (x, i) {
+      agrupar(function (x, i) {
       var qq = x.cambios && x.pide && x.pide.length ? nombres(x.pide) : x.quien && x.quien.n, qn = qq ? '<span class="q">' + esc(qq) + '</span>' : '';
       var e = x.listo ? '<span class="e ok">Aprobada' + qn + '</span>' : (x.cambios ? '<span class="e ca">Cambio pedido' + qn + '</span>' :
         (mes.botones && miVB(x) ? '' : mes.botones ? '<button class="mini" data-ap="' + esc(x.id) + '">✓ ' + (mes.soloVB ? 'Visto bueno' : 'Aprobar') + '</button>' : '<span class="e pe">Pendiente</span>'));
       var datos = esc([x.fecha, x.formato, x.red].filter(Boolean).join(' · '));
       /* con pieza completa: título a todo el ancho y, debajo, "Ver pieza" y el estado o el botón de aprobar */
       if (completa) return '<div class="fila abre' + (x.id === yo ? ' yo' : '') + '" data-ver="' + esc(x.id) + '"><span class="n">' + (x.n || i + 1) + '</span><div class="x"><b>' + esc(x.tema) + '</b>' + datos +
-        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</div></div>';
+        '<div class="bt"><button class="ver">Ver pieza ›</button>' + e + '</div>' + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + (nuevo(x) ? '<div class="ajuste"><b>CAMBIO APLICADO</b>' + esc(x.ajuste.que) + '</div>' : '') + '</div></div>';
       return '<div class="fila' + (x.id === yo ? ' yo' : '') + '"><span class="n">' + (x.n || i + 1) + '</span><span class="x"><b>' + esc(x.tema) + '</b>' + datos + vistos(x) + (x.cambios && x.pide ? citas(x.pide, true) : '') + '</span>' + e + '</div>';
-    }).join('') + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ ' + (mes.soloVB ? 'Dar visto bueno a las ' + pend : 'Aprobar las ' + pend + ' pendientes') + '</button>' +
+    }) + (mes.botones && pend > 1 ? '<button class="todo2" data-todo="1">✓ ' + (mes.soloVB ? 'Dar visto bueno a las ' + pend : 'Aprobar las ' + pend + ' pendientes') + '</button>' +
       (conCambio ? '<div class="nota">' + T('No incluye las piezas en las que pediste un cambio.', 'No incluye las piezas en las que pidió un cambio.') + '</div>' : '') : '') + '</div>';
   }
   /* pieza completa en una hoja aparte; se cierra con ✕, tocando fuera, con Esc o con el botón Atrás del teléfono */
@@ -315,7 +337,7 @@
     var i = mes.piezas.indexOf(x);
     velo = document.createElement('div'); velo.className = 'velo';
     velo.innerHTML = '<div class="hoja" role="dialog" aria-modal="true"><div class="cab"><div class="t">Pieza ' + (x.n || i + 1) + ' de ' + mes.piezas.length + ' · ' + esc(x.tema) + meta(x) + '</div><button class="cerrarx" data-cerrar="1">✕ Cerrar</button></div>' +
-      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
+      '<div class="cuerpo"><div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div><div>' + ajustado(x) + (x.trata ? '<div class="trata">' + esc(x.trata) + '</div>' : '') + '<div class="copy">' + esc(x.copy) + '</div>' + articulo(x) + '</div></div>' +
       '<div class="pie">' + pie(x, confirma) + '</div></div>'; velo.abierta = { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
     document.body.appendChild(velo); document.body.style.overflow = 'hidden';
     history.pushState({ hoja: 1 }, '');
