@@ -175,6 +175,7 @@
   /* enlaces y etiquetas en azul, como en LinkedIn y en el correo */
   .copy { text-wrap: pretty; } .copy a { color: #0A66C2; text-decoration: underline; text-underline-offset: 2px; overflow-wrap: anywhere; } .copy .et { color: #0A66C2; }
   .hoja .ptx { width: fit-content; max-width: min(100%, 580px); margin: 0 auto; } .tar .dicho, .tar ul { width: fit-content; max-width: 100%; margin-left: auto; margin-right: auto; }
+  .hoja .tar .dicho { width: auto; max-width: 540px; margin: 4px auto 18px; padding: 12px 18px; background: #F4F8FB; border-radius: 12px; text-align: center; text-wrap: balance; } .hoja .tar .dicho.lista2 { width: fit-content; max-width: min(100%, 460px); text-align: left; text-wrap: pretty; }
   .tar .rot { text-align: center; } .tar .trata2 { text-align: center; }
   .hoja .enc .sig2:not(:disabled) { background: var(--c); color: #fff; } .enc .pos { color: var(--c); }
   .enc .pos.solo { grid-column: 1 / 4; font-size: 15px; color: #8A5A00; background: #FFF3D6; border-radius: 10px; padding: 9px 12px; }
@@ -190,26 +191,20 @@
     .pub .cuerpo { padding: 18px 20px 22px; } .hoja .post .quien2 { padding: 18px 24px 6px; } .hoja .post .copy { padding: 10px 24px 20px; font-size: 16px; }
     .pub .pie { padding: 11px 20px calc(11px + env(safe-area-inset-bottom, 0px)); } .hoja .acc button, .hoja .acc a, .grande .hoja .acc button, .grande .hoja .acc a { padding: 10px 8px; font-size: 17px; }
   }
-  /* tableta de pie: igual que en el teléfono, el texto y abajo el diseño, en grande y al centro */
-  @media (min-width: 700px) and (max-width: 1099px) {
-    .pub .cuerpo { grid-template-columns: minmax(0, 680px); justify-content: center; } .tar .par { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; } .tar .par .dicho { margin: 0; }
-    .hoja .cinta canvas, .hoja .pz img, .hoja .pz video { max-height: calc(100vh - 300px); }
+  /* tableta y computadora: igual que en el teléfono, una sola columna al centro. Primero el texto y abajo el diseño, completo a la vista */
+  @media (min-width: 700px) {
+    .pub .cuerpo { grid-template-columns: minmax(0, 700px); justify-content: center; }
+    .hoja .cinta canvas, .hoja .pz img, .hoja .pz video { max-height: max(440px, calc(100vh - 300px)); }
+    .hoja .cinta, .hoja .pz img, .hoja .pz video { background: #fff; } .pedir textarea { min-height: 120px; } .pedir .ayuda { max-width: 520px; margin-left: auto !important; margin-right: auto !important; }
   }
-  /* computadora y tableta acostada: todo a la vista, con el diseño tan alto como la pantalla */
   @media (min-width: 1100px) {
     /* los botones para cambiar de publicación quedan junto al título, no en las orillas */
-    .enc { grid-template-columns: minmax(96px, 1fr) auto minmax(0, 620px) auto minmax(96px, 1fr); gap: 2px 14px; padding: 10px max(20px, calc((100% - 1240px) / 2)) 8px; } .enc .ant2, .enc .sig2, .hoja .enc .cerrarx { grid-row: 1 / span 2; } .enc .pos { grid-row: 1; font-size: 14px; } .enc .pos i { display: inline; } .enc .t { grid-column: 3; grid-row: 2; font-size: 18px; } .pasos { padding: 0 max(20px, calc((100% - 760px) / 2)) 9px; }
-    .enc .pos.solo { grid-column: 3; grid-row: 1; padding: 3px 18px; } .pidiendo .enc { padding-bottom: 12px; border-bottom: 1px solid #DFE6EE; } .pidiendo .cuerpo { grid-template-columns: 330px minmax(0, 1fr); } .pub.pidiendo { --alto: max(320px, calc(100vh - 200px)); } .pedir textarea { min-height: max(150px, calc(100vh - 520px)); }
-    .hoja .post .quien2 { padding: 16px 20px 6px; } .hoja .post .copy { padding: 10px 20px 18px; font-size: 15px; }
-    .pub { --alto: max(320px, calc(100vh - 272px)); } .pub .hoja { background: var(--fondo); } .pub .pie { background: #fff; }
-    .pub .cuerpo { grid-template-columns: 290px minmax(0, 1fr); gap: 18px; padding: 14px max(20px, calc((100% - 1240px) / 2)) 14px; background: none; align-items: start; } .pub .cuerpo.una { grid-template-columns: 220px minmax(0, 1fr); }
-    .hoja .post { position: relative; } .hoja .post > h4 { height: 46px; padding: 0 16px; display: flex; align-items: center; justify-content: center; } .post .junto { display: grid; grid-template-columns: minmax(0, 43fr) minmax(0, 57fr); align-items: start; }
-    /* el cambio entre diseño nuevo y anterior va arriba del diseño, en la misma línea del título */
-    .hoja .post.comp > h4 { width: 43%; border-bottom: 0; } .hoja .post.comp .junto { border-top: 1px solid #E1E8F0; } .hoja .post .cual { position: absolute; top: 4px; right: 12px; width: calc(57% - 24px); height: 38px; margin: 0; } .hoja .post .cual button { padding: 0 6px; }
-    .hoja .post .pds { padding-top: 12px; } .hoja .pz img, .hoja .pz video { background: none; border: 0; max-height: var(--alto); } .hoja .cinta canvas { max-height: var(--alto); } .hoja .post .cinta { border: 0; background: none; } .hoja .post .cargando { min-height: var(--alto); background: none; }
+    .enc { grid-template-columns: minmax(96px, 1fr) auto minmax(0, 620px) auto minmax(96px, 1fr); gap: 2px 14px; padding: 10px max(20px, calc((100% - 1240px) / 2)) 8px; } .enc .ant2, .enc .sig2, .hoja .enc .cerrarx { grid-row: 1 / span 2; } .enc .pos { grid-row: 1; font-size: 14px; } .enc .pos i { display: inline; } .enc .t { grid-column: 3; grid-row: 2; font-size: 18px; } .pasos { padding: 0 max(20px, calc((100% - 700px) / 2)) 9px; }
+    .enc .pos.solo { grid-column: 3; grid-row: 1; padding: 3px 18px; } .pidiendo .enc { padding-bottom: 12px; }
+    /* pedir cambio: a la izquierda se escribe, siempre a la vista; a la derecha la publicación completa, sin partirla */
+    .pidiendo .cuerpo { grid-template-columns: minmax(0, 380px) minmax(0, 640px); gap: 22px; align-items: start; } .pidiendo .lado { position: sticky; top: 0; } .pidiendo .pedir textarea { min-height: 170px; }
     /* hay espacio a los lados: las flechas van junto al diseño, sin taparlo */
-    .hoja .carr { grid-template-columns: 58px minmax(0, 1fr) 58px; } .hoja .cinta { grid-column: 2; grid-row: 1; } .hoja .carr .ant, .hoja .carr .sig { grid-row: 1; margin: 0 auto; } .hoja .carr .cta { grid-column: 1 / -1; grid-row: 2; padding: 8px 0 10px; } .hoja .cta .des { display: none; }
-
+    .hoja .cinta canvas, .hoja .pz img, .hoja .pz video { max-height: max(440px, calc(100vh - 226px)); } .hoja .carr { grid-template-columns: 74px minmax(0, 1fr) 74px; } .hoja .cinta { grid-column: 2; grid-row: 1; border: 0; } .hoja .carr .ant, .hoja .carr .sig { grid-row: 1; margin: 0 auto; } .hoja .carr .cta { grid-column: 1 / -1; grid-row: 2; padding: 8px 0 12px; } .hoja .cta .des { display: none; }
     .pie.lista { display: flex; justify-content: center; align-items: stretch; gap: 14px; } .pie.lista > .ya { flex: 0 1 380px; padding: 11px; font-size: 16px; } .pie.lista > .acc { flex: 0 1 240px; margin: 0 !important; }
   }
   .fila { padding-top: 18px !important; padding-bottom: 18px !important; } .grupo { text-align: center; margin: 26px 0 12px; } details.yaok { margin-top: 22px; } details.yaok summary { text-align: center; padding: 14px; }
@@ -359,7 +354,7 @@
   /* si el enlace se parte en dos renglones, se hace un poco más chico hasta que quepa en uno */
   function renglon() { if (velo) [].forEach.call(velo.querySelectorAll('.copy a'), function (a) { a.style.fontSize = ''; for (var t = parseFloat(getComputedStyle(a).fontSize); a.getClientRects().length > 1 && t > 12; t -= .5) a.style.fontSize = (t - .5) + 'px'; }); }
   window.addEventListener('resize', renglon); if (document.fonts && document.fonts.ready) document.fonts.ready.then(renglon);
-  /* pedir un cambio: el recuadro para escribir va primero; la publicación queda a un lado (o abajo, en teléfono) para consultarla */
+  /* pedir un cambio: el recuadro para escribir y, abajo, la publicación para consultarla */
   var BORRADOR = {};
   function formulario(x) {
     var otros = x.cambios && x.pide ? x.pide.filter(function (y) { return !y.mio; }) : [];
@@ -387,7 +382,7 @@
   function ficha(x) { return !x ? '' : '<div class="ficha">' + [['FECHA', x.fecha], ['FORMATO', x.formato], ['RED', x.red], ['IDIOMA', idioma(x).replace(/<[^>]*>/g, '').replace(/^En (.)/, function (m, c) { return c.toUpperCase(); })]].filter(function (y) { return y[1]; }).map(function (y) { return '<div><small>' + y[0] + '</small>' + esc(y[1]) + '</div>'; }).join('') + '</div>'; }
   function info(x) {
     if (!nuevo(x)) return x.trata ? '<div class="tar"><h4>De qué trata</h4><div class="dentro trata2">' + esc(x.trata) + '</div></div>' : '';
-    var p = (x.ajuste.pidio || []), dicho = p.length ? p.map(function (y) { return '<p class="rot">COMENTARIO DE' + (/^Ing\./.test(y.n) ? 'L ' : ' ') + esc(y.n).toUpperCase() + '</p><p class="dicho">“' + esc(String(y.c).trim()) + '”</p>'; }).join('') : x.ajuste.obs ? '<p class="rot">CAMBIO SOLICITADO</p><p class="dicho">' + esc(x.ajuste.obs) + '</p>' : '';
+    var p = (x.ajuste.pidio || []), dicho = p.length ? p.map(function (y) { return '<p class="rot">COMENTARIO DE' + (/^Ing\./.test(y.n) ? 'L ' : ' ') + esc(y.n).toUpperCase() + '</p><p class="dicho' + (/\n/.test(String(y.c).trim()) ? ' lista2' : '') + '">“' + esc(String(y.c).trim()) + '”</p>'; }).join('') : x.ajuste.obs ? '<p class="rot">CAMBIO SOLICITADO</p><p class="dicho">' + esc(x.ajuste.obs) + '</p>' : '';
     return '<div class="tar"><h4>Qué se corrigió</h4><div class="dentro' + (dicho ? ' par' : '') + '">' + (dicho ? '<div>' + dicho + '</div>' : '') + '<div><p class="rot">CORRECCIONES</p><ul>' + String(x.ajuste.que).split(/\n+/).filter(Boolean).map(function (y) { return '<li>' + esc(y) + '</li>'; }).join('') + '</ul></div></div></div>';
   }
   function lista(yo) {
@@ -442,7 +437,7 @@
       (pide ? '<span class="pos solo">✎ Pedir un cambio</span>' : mes.piezas.length > 1 ? '<button class="ant2" data-ir="' + (i - 1) + '"' + (i < 1 ? ' disabled' : '') + '>‹ Anterior</button><span class="pos"><i>Publicación </i>' + (i + 1) + ' de ' + mes.piezas.length + '</span><button class="sig2" data-ir="' + (i + 1) + '"' + (i > mes.piezas.length - 2 ? ' disabled' : '') + '>Siguiente ›</button>' : '') +
       '<button class="cerrarx" data-cerrar="1" aria-label="Cerrar">✕<span> Cerrar</span></button><div class="t">' + esc(x.tema) + '</div></div>' +
       (!pide && mes.piezas.length > 1 ? '<div class="pasos" aria-hidden="true">' + mes.piezas.map(function (y, k) { return '<i' + (k <= i ? ' class="ya2"' : '') + '></i>'; }).join('') + '</div>' : '') +
-      '<div class="cuerpo' + (info(x) || pide ? '' : ' una') + '"><div class="lado">' + (pide ? formulario(x) + ficha(x) : ficha(x) + info(x)) + '</div><div class="tar post' + (x.ajuste && x.ajuste.antes && mes.icono ? ' comp' : '') + '"><h4>' + (pide ? 'La publicación actual' : nuevo(x) ? 'Así quedará en LinkedIn' : 'Así se verá en LinkedIn') + '</h4><div class="junto"><div class="ptx"><div class="quien2">' + (mes.icono ? '<img src="' + esc(mes.icono) + '" alt="">' : '') + '<div><b>' + esc((mes.marca || {}).nombre || '') + '</b><span>' + esc(x.fecha || '') + '</span></div></div>' +
+      '<div class="cuerpo' + (info(x) || pide ? '' : ' una') + '"><div class="lado">' + ficha(x) + (pide ? formulario(x) : info(x)) + '</div><div class="tar post' + (x.ajuste && x.ajuste.antes && mes.icono ? ' comp' : '') + '"><h4>' + (pide ? 'La publicación actual' : nuevo(x) ? 'Así quedará en LinkedIn' : 'Así se verá en LinkedIn') + '</h4><div class="junto"><div class="ptx"><div class="quien2">' + (mes.icono ? '<img src="' + esc(mes.icono) + '" alt="">' : '') + '<div><b>' + esc((mes.marca || {}).nombre || '') + '</b><span>' + esc(x.fecha || '') + '</span></div></div>' +
         '<div class="copy">' + copia(x.copy) + '</div>' + articulo(x) + '</div><div class="pds">' + (x.ajuste && x.ajuste.antes && mes.icono ? '<div class="cual"><button class="si2" data-cual="">Diseño nuevo</button><button data-cual="1">Diseño anterior</button></div>' : '') +
         '<div class="pz">' + (x.diseno ? '<div class="cargando"><div class="spin"></div>Cargando el diseño…</div>' : '') + '</div></div></div></div></div>' +
       (pide ? '' : '<div class="pie' + (x.listo ? ' lista' : '') + '">' + pie(x, confirma) + '</div>') + '</div>'; velo.abierta = pide ? null : { id: x.id, confirma: confirma, e: JSON.stringify([x.listo, x.cambios, x.pide, x.quien, x.vb]) };
