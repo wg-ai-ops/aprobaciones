@@ -209,6 +209,7 @@
   }
   .fila { padding-top: 18px !important; padding-bottom: 18px !important; } .grupo { text-align: center; margin: 26px 0 12px; } details.yaok { margin-top: 22px; } details.yaok summary { text-align: center; padding: 14px; }
   .hoja .cita, .hoja .ajuste, .fila .cita, .fila .ajuste { padding: 14px 16px; line-height: 1.6; } .hoja .ajuste b:first-child { display: block; margin-bottom: 4px; }
+  #app.dos .col1 { position: static !important; } /* en una sola columna, fijo se encimaba con la lista */
   #app.dos { display: block !important; max-width: 760px !important; margin-left: auto !important; margin-right: auto !important; } #app h2, #app h3 { text-align: center; } #app.dos h3 { margin-top: 28px; } .ajuste, .cita { white-space: pre-line; }
 </style>
 </head>
@@ -276,14 +277,19 @@
     return IMG[k];
   }
   function bytes(src) { var b = atob(src.slice(src.indexOf(',') + 1)), n = b.length, u = new Uint8Array(n); while (n--) u[n] = b.charCodeAt(n); return u; }
-  var PDF = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', pdfjs = null;
-  function cargarPdf() {
-    if (!pdfjs) pdfjs = new Promise(function (ok, no) {
+  /* visor de PDF: la versión 6 entiende todos los degradados; las anteriores rellenan algunos de rosa. Si el navegador no la puede cargar, usa la 3 */
+  var PDF6 = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/', PDF3 = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', pdfjs = null;
+  function cargarPdf3() {
+    return new Promise(function (ok, no) {
       if (window.pdfjsLib) return ok(window.pdfjsLib);
-      var e = document.createElement('script'); e.src = PDF + 'pdf.min.js'; e.onerror = no;
-      e.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
+      var e = document.createElement('script'); e.src = PDF3 + 'pdf.min.js'; e.onerror = no;
+      e.onload = function () { window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDF3 + 'pdf.worker.min.js'; ok(window.pdfjsLib); };
       document.head.appendChild(e);
     });
+  }
+  function cargarPdf() {
+    if (!pdfjs) pdfjs = new Promise(function (ok) { ok(new Function('u', 'return import(u)')(PDF6 + 'pdf.min.mjs')); })
+      .then(function (lib) { lib.GlobalWorkerOptions.workerSrc = PDF6 + 'pdf.worker.min.mjs'; return lib; }).catch(cargarPdf3);
     return pdfjs;
   }
   /* devuelve el diseño original listo para mostrarse: video que corre solo, carrusel que se desliza o imagen */
